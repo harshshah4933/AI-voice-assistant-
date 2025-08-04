@@ -6,7 +6,9 @@ import Header from './components/Header'
 import VoiceInterface from './components/VoiceInterface'
 import QuickActions from './components/QuickActions'
 import ConversationSidebar from './components/ConversationSidebar'
+import RightSidebar from './components/RightSidebar'
 import SettingsPanel from './components/SettingsPanel'
+import ModalManager from './components/ModalManager'
 
 function App() {
   const [isSpeaking, setIsSpeaking] = useState(false)
@@ -16,6 +18,7 @@ function App() {
   const [isProcessing, setIsProcessing] = useState(false)
   const [isConnected, setIsConnected] = useState(true)
   const [currentLanguage, setCurrentLanguage] = useState('en-US')
+  const [activeModal, setActiveModal] = useState(null)
 
   const addConversation = (type, content, timestamp) => {
     setConversations(prev => [...prev, { type, content, timestamp }])
@@ -74,6 +77,14 @@ function App() {
     changeLanguage(newLanguage)
   }
 
+  const handleFeatureClick = (feature) => {
+    setActiveModal(feature)
+  }
+
+  const closeModal = () => {
+    setActiveModal(null)
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900">
       <Header 
@@ -86,6 +97,7 @@ function App() {
 
       {/* Main Layout */}
       <div className="flex h-[calc(100vh-80px)]">
+        {/* Left Sidebar - Conversation History */}
         <ConversationSidebar 
           conversations={conversations}
           formatTime={formatTime}
@@ -109,6 +121,9 @@ function App() {
             <QuickActions handleVoiceCommand={handleVoiceCommand} />
           </div>
         </div>
+
+        {/* Right Sidebar - Feature Icons */}
+        <RightSidebar onFeatureClick={handleFeatureClick} />
       </div>
 
       {/* Settings Panel */}
@@ -121,6 +136,12 @@ function App() {
           />
         )}
       </AnimatePresence>
+
+      {/* Modal Manager */}
+      <ModalManager 
+        activeModal={activeModal}
+        onCloseModal={closeModal}
+      />
     </div>
   )
 }
