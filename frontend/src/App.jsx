@@ -38,7 +38,6 @@ import reminderService from './services/reminderService'
 import musicService from './services/musicService'
 import aiService from './services/aiService'
 import smartHomeService from './services/smartHomeService'
-import SettingsPanel from './components/SettingsPanel'
 
 function App() {
   const [isListening, setIsListening] = useState(false)
@@ -444,183 +443,280 @@ function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900">
       {/* Header */}
-      <header className="flex items-center justify-between p-4 border-b border-gray-700 bg-dark-800/50 backdrop-blur-sm">
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center space-x-2">
-            <Sparkles className="w-6 h-6 text-primary-400" />
-            <h1 className="text-xl font-bold text-white">AI Voice Assistant</h1>
-          </div>
-          <div className="flex items-center space-x-2">
-            {isConnected ? (
-              <Wifi className="w-4 h-4 text-green-400" />
-            ) : (
-              <WifiOff className="w-4 h-4 text-red-400" />
-            )}
-            <span className={`text-sm ${isConnected ? 'text-green-400' : 'text-red-400'}`}>
-              {isConnected ? 'Connected' : 'Disconnected'}
-            </span>
-          </div>
-        </div>
-        
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => setShowSettings(!showSettings)}
-          className="flex items-center space-x-2 p-2 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-        >
-          <Settings className="w-5 h-5 text-primary-400" />
-          <span className="text-sm text-white">Settings</span>
-        </motion.button>
-      </header>
-
-      {/* Main Layout */}
-      <div className="flex h-[calc(100vh-80px)]">
-        {/* Left Sidebar - Conversation History */}
-        <div className="w-80 bg-dark-800/50 backdrop-blur-sm border-r border-gray-700 p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-white flex items-center">
-              <MessageCircle className="w-5 h-5 text-primary-400 mr-2" />
-              Conversation History
-            </h3>
-            <button 
-              onClick={() => setConversations([])}
-              className="text-xs text-gray-400 hover:text-white bg-gray-700 px-2 py-1 rounded"
-            >
-              Clear All
-            </button>
-          </div>
-          
-          <div className="space-y-3 h-[calc(100vh-140px)] overflow-y-auto">
-            {conversations.length === 0 ? (
-              <div className="text-center py-8">
-                <MessageCircle className="w-12 h-12 text-gray-600 mx-auto mb-3" />
-                <p className="text-gray-400 text-sm">No conversations yet</p>
-                <p className="text-gray-500 text-xs">Start talking to see your history!</p>
+      <header className="glass-effect border-b border-white/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
+                <Sparkles className="w-6 h-6 text-white" />
               </div>
-            ) : (
-              conversations.map((conversation, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className={`flex ${conversation.type === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div className={`max-w-[280px] px-3 py-2 rounded-lg text-sm ${
-                    conversation.type === 'user' 
-                      ? 'bg-primary-500 text-white' 
-                      : 'bg-gray-700 text-white'
-                  }`}>
-                    <p className="text-xs">{conversation.content}</p>
-                    <p className="text-xs opacity-70 mt-1">{formatTime(conversation.timestamp)}</p>
-                  </div>
-                </motion.div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Main Content Area */}
-        <div className="flex-1 p-6 overflow-y-auto">
-          <div className="max-w-4xl mx-auto">
-            {/* Voice Assistant Interface */}
-            <div className="bg-dark-800/50 backdrop-blur-sm rounded-2xl p-8 mb-8 border border-gray-700">
-              <div className="text-center mb-8">
-                <motion.div
-                  animate={isListening ? { scale: [1, 1.2, 1] } : {}}
-                  transition={{ duration: 1, repeat: isListening ? Infinity : 0 }}
-                  className="relative inline-block"
-                >
-                  <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    onClick={toggleListening}
-                    disabled={!isSupported}
-                    className={`w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 ${
-                      isListening 
-                        ? 'bg-red-500 shadow-lg shadow-red-500/50' 
-                        : 'bg-primary-500 hover:bg-primary-600 shadow-lg shadow-primary-500/50'
-                    }`}
-                  >
-                    {isListening ? (
-                      <MicOff className="w-8 h-8 text-white" />
-                    ) : (
-                      <Mic className="w-8 h-8 text-white" />
-                    )}
-                  </motion.button>
-                  
-                  {isListening && (
-                    <motion.div
-                      animate={{ scale: [1, 1.5, 1] }}
-                      transition={{ duration: 2, repeat: Infinity }}
-                      className="absolute inset-0 rounded-full border-4 border-red-400/30"
-                    />
-                  )}
-                </motion.div>
-                
-                <div className="mt-4">
-                  <h2 className="text-2xl font-bold text-white mb-2">
-                    {isListening ? 'Listening...' : 'Tap to Speak'}
-                  </h2>
-                  <p className="text-gray-400">
-                    {isListening ? 'I\'m listening to you...' : 'Click the microphone to start'}
-                  </p>
-                </div>
+              <div>
+                <h1 className="text-xl font-bold text-white">AI Voice Assistant</h1>
+                <p className="text-sm text-gray-300">Powered by AI</p>
               </div>
-
-              {/* Status Indicators */}
-              <div className="flex items-center justify-center space-x-6 mb-6">
-                <div className="flex items-center space-x-2">
-                  <div className={`w-3 h-3 rounded-full ${isListening ? 'bg-red-400' : 'bg-gray-500'}`} />
-                  <span className="text-sm text-gray-400">
-                    {isListening ? 'Listening' : 'Ready'}
-                  </span>
-                </div>
-                
-                <div className="flex items-center space-x-2">
-                  <div className={`w-3 h-3 rounded-full ${isSpeaking ? 'bg-blue-400' : 'bg-gray-500'}`} />
-                  <span className="text-sm text-gray-400">
-                    {isSpeaking ? 'Speaking' : 'Silent'}
-                  </span>
-                </div>
-                
-                <div className="flex items-center space-x-2">
-                  <div className={`w-3 h-3 rounded-full ${isProcessing ? 'bg-yellow-400' : 'bg-gray-500'}`} />
-                  <span className="text-sm text-gray-400">
-                    {isProcessing ? 'Processing' : 'Idle'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Transcript Display */}
-              {transcript && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="bg-dark-700/50 rounded-lg p-4 mb-6"
-                >
-                  <p className="text-white text-center">
-                    <span className="text-gray-400">You said:</span> {transcript}
-                  </p>
-                </motion.div>
-              )}
-
-              {/* Assistant Response */}
-              {assistantResponse && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="bg-primary-500/20 rounded-lg p-4 mb-6 border border-primary-500/30"
-                >
-                  <p className="text-white text-center">
-                    <span className="text-primary-400">Assistant:</span> {assistantResponse}
-                  </p>
-                </motion.div>
+            </div>
+            
+            {/* Connection Status */}
+            <div className="flex items-center space-x-2">
+              <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-400' : 'bg-red-400'}`} />
+              <span className="text-sm text-gray-300">
+                {isConnected ? 'Connected' : 'Disconnected'}
+              </span>
+              {isConnected ? (
+                <Wifi className="w-4 h-4 text-green-400" />
+              ) : (
+                <WifiOff className="w-4 h-4 text-red-400" />
               )}
             </div>
+            
+            <div className="flex items-center space-x-4">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => setShowSettings(!showSettings)}
+                className="p-2 rounded-lg glass-effect hover:bg-white/20 transition-colors"
+              >
+                <Settings className="w-5 h-5 text-white" />
+              </motion.button>
+            </div>
+          </div>
+        </div>
+      </header>
 
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Voice Assistant */}
+          <div className="lg:col-span-2">
+            <div className="space-y-8">
+              {/* Main Voice Interface */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="glass-effect rounded-3xl p-8 text-center"
+              >
+                {/* Assistant Avatar */}
+                <div className="relative mb-8">
+                  <motion.div
+                    animate={isListening ? { scale: [1, 1.1, 1] } : {}}
+                    transition={{ duration: 2, repeat: isListening ? Infinity : 0 }}
+                    className="relative mx-auto w-32 h-32 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center"
+                  >
+                    <Sparkles className="w-16 h-16 text-white" />
+                    
+                    {/* Pulse rings when listening */}
+                    <AnimatePresence>
+                      {isListening && (
+                        <>
+                          <motion.div
+                            initial={{ scale: 0.8, opacity: 1 }}
+                            animate={{ scale: 2, opacity: 0 }}
+                            transition={{ duration: 2, repeat: Infinity }}
+                            className="absolute inset-0 border-2 border-primary-400 rounded-full"
+                          />
+                          <motion.div
+                            initial={{ scale: 0.8, opacity: 1 }}
+                            animate={{ scale: 2.5, opacity: 0 }}
+                            transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
+                            className="absolute inset-0 border-2 border-primary-300 rounded-full"
+                          />
+                        </>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                  
+                  {/* Status indicator */}
+                  <div className="mt-4">
+                    <AnimatePresence mode="wait">
+                      {isListening ? (
+                        <motion.div
+                          key="listening"
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          className="flex items-center justify-center space-x-2 text-primary-400"
+                        >
+                          <motion.div
+                            animate={{ rotate: [0, 10, -10, 0] }}
+                            transition={{ duration: 1, repeat: Infinity }}
+                          >
+                            <div className="w-5 h-5 border-2 border-primary-400 border-t-transparent rounded-full animate-spin" />
+                          </motion.div>
+                          <span className="text-sm font-medium">Listening...</span>
+                        </motion.div>
+                      ) : isProcessing ? (
+                        <motion.div
+                          key="processing"
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          className="flex items-center justify-center space-x-2 text-yellow-400"
+                        >
+                          <motion.div
+                            animate={{ rotate: 360 }}
+                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                          >
+                            <div className="w-5 h-5 border-2 border-yellow-400 border-t-transparent rounded-full" />
+                          </motion.div>
+                          <span className="text-sm font-medium">Processing...</span>
+                        </motion.div>
+                      ) : isSpeaking ? (
+                        <motion.div
+                          key="speaking"
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          className="flex items-center justify-center space-x-2 text-green-400"
+                        >
+                          <motion.div
+                            animate={{ scale: [1, 1.2, 1] }}
+                            transition={{ duration: 0.5, repeat: Infinity }}
+                          >
+                            <Volume2 className="w-5 h-5" />
+                          </motion.div>
+                          <span className="text-sm font-medium">Speaking...</span>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="idle"
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          className="text-gray-400 text-sm"
+                        >
+                          Click to start listening
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+
+                {/* Voice Button */}
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={toggleListening}
+                  disabled={!isSupported || isProcessing}
+                  className={`relative w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 ${
+                    isListening 
+                      ? 'bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/50' 
+                      : 'bg-primary-500 hover:bg-primary-600 shadow-lg shadow-primary-500/50'
+                  } ${!isSupported || isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                >
+                  <AnimatePresence mode="wait">
+                    {isListening ? (
+                      <motion.div
+                        key="mic-off"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                      >
+                        <MicOff className="w-8 h-8 text-white" />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="mic"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                      >
+                        <Mic className="w-8 h-8 text-white" />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.button>
+
+                {/* Transcript Display */}
+                <AnimatePresence>
+                  {transcript && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 10 }}
+                      className="mt-6 p-4 bg-white/10 rounded-lg"
+                    >
+                      <p className="text-white text-lg">{transcript}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Assistant Response */}
+                <AnimatePresence>
+                  {assistantResponse && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 10 }}
+                      className="mt-6 p-4 bg-primary-500/20 rounded-lg border border-primary-500/30"
+                    >
+                      <p className="text-white text-lg">{assistantResponse}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+
+              {/* Voice Commands Help */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="glass-effect rounded-2xl p-6"
+              >
+                <h3 className="text-lg font-semibold text-white mb-4">Voice Commands</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                      <span className="text-gray-300">"What time is it?"</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                      <span className="text-gray-300">"What's the date?"</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                      <span className="text-gray-300">"Tell me a joke"</span>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                      <span className="text-gray-300">"Hello" or "Hi"</span>
+                    </div>
+                                         <div className="flex items-center space-x-2">
+                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                       <span className="text-gray-300">"Weather in London"</span>
+                     </div>
+                     <div className="flex items-center space-x-2">
+                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                       <span className="text-gray-300">"Search for pizza"</span>
+                     </div>
+                     <div className="flex items-center space-x-2">
+                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                       <span className="text-gray-300">"Calculate 5 plus 3"</span>
+                     </div>
+                     <div className="flex items-center space-x-2">
+                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                       <span className="text-gray-300">"Help"</span>
+                     </div>
+                     <div className="flex items-center space-x-2">
+                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                       <span className="text-gray-300">"What can you do?"</span>
+                     </div>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
             {/* Quick Actions */}
-            <div className="bg-dark-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="glass-effect rounded-2xl p-6"
+            >
               <h3 className="text-lg font-semibold text-white mb-4">Quick Actions</h3>
               <div className="grid grid-cols-3 gap-3">
                 {/* Music & Entertainment */}
@@ -808,17 +904,87 @@ function App() {
                   <span className="text-sm text-white">Help</span>
                 </motion.button>
               </div>
-            </div>
+            </motion.div>
+
+            {/* Conversation History */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="glass-effect rounded-2xl p-6"
+            >
+              <div className="flex items-center space-x-2 mb-4">
+                <MessageCircle className="w-5 h-5 text-primary-400" />
+                <h3 className="text-lg font-semibold text-white">Conversation History</h3>
+              </div>
+              
+              <div className="space-y-4 max-h-96 overflow-y-auto">
+                <AnimatePresence>
+                  {conversations.length === 0 ? (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="text-center py-8 text-gray-400"
+                    >
+                      <MessageCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                      <p className="text-sm">No conversations yet</p>
+                      <p className="text-xs mt-1">Start talking to see your history here</p>
+                    </motion.div>
+                  ) : (
+                    conversations.map((conversation, index) => (
+                      <motion.div
+                        key={index}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.1 }}
+                        className={`flex space-x-3 ${
+                          conversation.type === 'user' ? 'justify-end' : 'justify-start'
+                        }`}
+                      >
+                        {conversation.type === 'assistant' && (
+                          <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <Sparkles className="w-4 h-4 text-white" />
+                          </div>
+                        )}
+                        
+                        <div
+                          className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${
+                            conversation.type === 'user'
+                              ? 'bg-primary-500 text-white'
+                              : 'bg-white/10 text-white'
+                          }`}
+                        >
+                          <p className="text-sm">{conversation.content}</p>
+                          <div className="flex items-center space-x-1 mt-1">
+                            <Clock className="w-3 h-3 opacity-50" />
+                            <span className="text-xs opacity-50">
+                              {formatTime(conversation.timestamp)}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        {conversation.type === 'user' && (
+                          <div className="w-8 h-8 bg-gray-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <div className="w-4 h-4 text-white font-bold">U</div>
+                          </div>
+                        )}
+                      </motion.div>
+                    ))
+                  )}
+                </AnimatePresence>
+              </div>
+              
+              {conversations.length > 0 && (
+                <div className="mt-4 pt-4 border-t border-white/10">
+                  <p className="text-xs text-gray-400 text-center">
+                    {conversations.length} conversation{conversations.length !== 1 ? 's' : ''}
+                  </p>
+                </div>
+              )}
+            </motion.div>
           </div>
         </div>
-      </div>
-
-      {/* Settings Panel */}
-      <AnimatePresence>
-        {showSettings && (
-          <SettingsPanel onClose={() => setShowSettings(false)} />
-        )}
-      </AnimatePresence>
+      </main>
     </div>
   )
 }

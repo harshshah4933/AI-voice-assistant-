@@ -109,28 +109,102 @@ public
 .yarn/install-state.gz
 .pnp.*
 
-# Frontend specific
-frontend/dist/
-frontend/build/
-frontend/.vite/
-frontend/.cache/
+# Vite
+dist/
+dist-ssr/
+*.local
 
-# Backend specific
-backend/dist/
-backend/build/
-backend/logs/
-backend/uploads/
-backend/temp/
-
-# IDE and Editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
 # OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs
+logs
+*.log
+
+# Temporary folders
+tmp/
+temp/
+
+# Build outputs
+build/
+out/
+
+# Package manager files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# IDE files
+.vscode/settings.json
+.vscode/launch.json
+.vscode/tasks.json
+
+# Environment files
+.env.example
+.env.production
+.env.staging
+
+# Testing
+coverage/
+.nyc_output/
+
+# Misc
 .DS_Store
+*.tgz
+*.tar.gz
+
+# AI Voice Assistant specific
+# Voice recordings (if any)
+recordings/
+audio/
+
+# API keys and secrets
+config/secrets.js
+config/keys.js
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup files
+*.bak
+*.backup
+
+# Cache directories
+.cache/
+.parcel-cache/
+
+# Local development files
+.local/
+local/
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Backup files
+*.orig
+*.rej
+
+# Temporary files
+*.tmp
+*.temp
+
+# System files
 .DS_Store?
 ._*
 .Spotlight-V100
@@ -138,95 +212,34 @@ backend/temp/
 ehthumbs.db
 Thumbs.db
 
-# Logs
-logs
-*.log
+# Windows
+*.lnk
 
-# Temporary files
-tmp/
-temp/
+# Linux
+*~
 
-# Database files
-*.db
-*.sqlite
-*.sqlite3
+# macOS
+.AppleDouble
+.LSOverride
 
-# SSL certificates
-*.pem
-*.key
-*.crt
+# Icon must end with two \r
+Icon
 
-# API keys and secrets
-config/secrets.json
-config/keys.json
+# Thumbnails
+._*
 
-# Build artifacts
-build/
-dist/
+# Files that might appear in the root of a volume
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
 
-# Test files
-test-results/
-coverage/
-
-# Documentation build
-docs/build/
-
-# Package manager lock files (uncomment if you want to ignore them)
-# package-lock.json
-# yarn.lock
-# pnpm-lock.yaml
-
-# Local development files
-.local/
-local/
-
-# Backup files
-*.bak
-*.backup
-*.old
-
-# Archive files
-*.zip
-*.tar.gz
-*.rar
-
-# Audio files (if any voice recordings are saved)
-*.wav
-*.mp3
-*.ogg
-*.m4a
-
-# Video files
-*.mp4
-*.avi
-*.mov
-*.mkv
-
-# Image files (if any screenshots or images are generated)
-*.png
-*.jpg
-*.jpeg
-*.gif
-*.svg
-*.ico
-
-# PDF files
-*.pdf
-
-# Excel files
-*.xlsx
-*.xls
-*.csv
-
-# Word documents
-*.doc
-*.docx
-
-# Powerpoint files
-*.ppt
-*.pptx
-
-# Text files that might contain sensitive data
-secrets.txt
-passwords.txt
-config.txt 
+# Directories potentially created on remote AFP share
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk 
