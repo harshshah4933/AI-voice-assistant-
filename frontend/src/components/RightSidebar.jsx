@@ -1,9 +1,7 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
-  Bell, FileText, Timer, Calendar, Music, Home, 
-  Settings, Search, Calculator, Globe, Clock, 
-  Lightbulb, Thermometer, Shield, Coffee
+  Bell, FileText, Timer
 } from 'lucide-react'
 
 const RightSidebar = ({ onFeatureClick }) => {
@@ -31,78 +29,6 @@ const RightSidebar = ({ onFeatureClick }) => {
       color: 'text-green-400',
       bgColor: 'bg-green-500/20',
       description: 'Set countdown timers'
-    },
-    {
-      id: 'calendar',
-      icon: Calendar,
-      label: 'Calendar',
-      color: 'text-purple-400',
-      bgColor: 'bg-purple-500/20',
-      description: 'View schedule'
-    },
-    {
-      id: 'music',
-      icon: Music,
-      label: 'Music',
-      color: 'text-pink-400',
-      bgColor: 'bg-pink-500/20',
-      description: 'Music controls'
-    },
-    {
-      id: 'smart-home',
-      icon: Home,
-      label: 'Smart Home',
-      color: 'text-orange-400',
-      bgColor: 'bg-orange-500/20',
-      description: 'Control devices'
-    },
-    {
-      id: 'weather',
-      icon: Thermometer,
-      label: 'Weather',
-      color: 'text-cyan-400',
-      bgColor: 'bg-cyan-500/20',
-      description: 'Weather info'
-    },
-    {
-      id: 'search',
-      icon: Search,
-      label: 'Search',
-      color: 'text-yellow-400',
-      bgColor: 'bg-yellow-500/20',
-      description: 'Web search'
-    },
-    {
-      id: 'calculator',
-      icon: Calculator,
-      label: 'Calculator',
-      color: 'text-indigo-400',
-      bgColor: 'bg-indigo-500/20',
-      description: 'Quick calculations'
-    },
-    {
-      id: 'lights',
-      icon: Lightbulb,
-      label: 'Lights',
-      color: 'text-yellow-400',
-      bgColor: 'bg-yellow-500/20',
-      description: 'Control lights'
-    },
-    {
-      id: 'security',
-      icon: Shield,
-      label: 'Security',
-      color: 'text-red-400',
-      bgColor: 'bg-red-500/20',
-      description: 'Security system'
-    },
-    {
-      id: 'scenes',
-      icon: Coffee,
-      label: 'Scenes',
-      color: 'text-emerald-400',
-      bgColor: 'bg-emerald-500/20',
-      description: 'Smart scenes'
     }
   ]
 
@@ -123,7 +49,7 @@ const RightSidebar = ({ onFeatureClick }) => {
               transition={{ delay: index * 0.05 }}
             >
               <IconComponent className={`w-6 h-6 ${feature.color}`} />
-              
+
               {/* Tooltip */}
               <div className="absolute right-16 top-1/2 transform -translate-y-1/2 bg-gray-800 text-white px-3 py-2 rounded-lg text-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
                 <div className="flex items-center space-x-2">

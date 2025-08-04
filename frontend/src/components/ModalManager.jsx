@@ -18,7 +18,6 @@ const ModalManager = ({ activeModal, onCloseModal }) => {
           {activeModal.id === 'timers' && (
             <TimerModal isOpen={true} onClose={onCloseModal} />
           )}
-          {/* Add more modals here as needed */}
         </>
       )}
     </AnimatePresence>
