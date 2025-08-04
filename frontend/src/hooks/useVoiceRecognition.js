@@ -1,10 +1,25 @@
 import { useState, useEffect } from 'react'
 
-export const useVoiceRecognition = (onCommand) => {
+export const useVoiceRecognition = (onCommand, language = 'en-US') => {
   const [isListening, setIsListening] = useState(false)
   const [isSupported, setIsSupported] = useState(false)
   const [recognition, setRecognition] = useState(null)
   const [transcript, setTranscript] = useState('')
+
+  // Language mapping for better support
+  const languageMap = {
+    'en': 'en-US',
+    'en-US': 'en-US',
+    'hi': 'hi-IN',
+    'hi-IN': 'hi-IN',
+    'gu': 'gu-IN',
+    'gu-IN': 'gu-IN',
+    'hindi': 'hi-IN',
+    'gujarati': 'gu-IN',
+    'english': 'en-US'
+  }
+
+  const currentLanguage = languageMap[language] || 'en-US'
 
   useEffect(() => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -13,10 +28,10 @@ export const useVoiceRecognition = (onCommand) => {
       
       recognitionInstance.continuous = false
       recognitionInstance.interimResults = true
-      recognitionInstance.lang = 'en-US'
+      recognitionInstance.lang = currentLanguage
       
       recognitionInstance.onstart = () => {
-        console.log('Voice recognition started')
+        console.log(`Voice recognition started in ${currentLanguage}`)
         setIsListening(true)
       }
       
@@ -56,7 +71,7 @@ export const useVoiceRecognition = (onCommand) => {
     } else {
       setIsSupported(false)
     }
-  }, [onCommand])
+  }, [onCommand, currentLanguage])
 
   const toggleListening = () => {
     if (!isSupported || !recognition) return
@@ -68,10 +83,18 @@ export const useVoiceRecognition = (onCommand) => {
     }
   }
 
+  const changeLanguage = (newLanguage) => {
+    if (recognition) {
+      recognition.lang = languageMap[newLanguage] || 'en-US'
+    }
+  }
+
   return {
     isListening,
     isSupported,
     transcript,
-    toggleListening
+    toggleListening,
+    changeLanguage,
+    currentLanguage
   }
 } 

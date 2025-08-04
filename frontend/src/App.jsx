@@ -15,6 +15,7 @@ function App() {
   const [assistantResponse, setAssistantResponse] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [isConnected, setIsConnected] = useState(true)
+  const [currentLanguage, setCurrentLanguage] = useState('en-US')
 
   const addConversation = (type, content, timestamp) => {
     setConversations(prev => [...prev, { type, content, timestamp }])
@@ -43,6 +44,9 @@ function App() {
     if ('speechSynthesis' in window) {
       setIsSpeaking(true)
       const utterance = new SpeechSynthesisUtterance(text)
+      
+      // Set language for speech synthesis
+      utterance.lang = currentLanguage
       utterance.rate = 0.9
       utterance.pitch = 1
       utterance.volume = 1
@@ -63,7 +67,12 @@ function App() {
     return timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   }
 
-  const { isListening, isSupported, transcript, toggleListening } = useVoiceRecognition(handleVoiceCommand)
+  const { isListening, isSupported, transcript, toggleListening, changeLanguage, currentLanguage: voiceLanguage } = useVoiceRecognition(handleVoiceCommand, currentLanguage)
+
+  const handleLanguageChange = (newLanguage) => {
+    setCurrentLanguage(newLanguage)
+    changeLanguage(newLanguage)
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900">
@@ -71,6 +80,8 @@ function App() {
         isConnected={isConnected}
         showSettings={showSettings}
         setShowSettings={setShowSettings}
+        currentLanguage={currentLanguage}
+        onLanguageChange={handleLanguageChange}
       />
 
       {/* Main Layout */}
@@ -92,6 +103,7 @@ function App() {
               transcript={transcript}
               assistantResponse={assistantResponse}
               toggleListening={toggleListening}
+              currentLanguage={currentLanguage}
             />
 
             <QuickActions handleVoiceCommand={handleVoiceCommand} />
@@ -102,7 +114,11 @@ function App() {
       {/* Settings Panel */}
       <AnimatePresence>
         {showSettings && (
-          <SettingsPanel onClose={() => setShowSettings(false)} />
+          <SettingsPanel 
+            onClose={() => setShowSettings(false)}
+            currentLanguage={currentLanguage}
+            onLanguageChange={handleLanguageChange}
+          />
         )}
       </AnimatePresence>
     </div>
