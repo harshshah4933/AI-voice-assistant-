@@ -2,26 +2,17 @@ import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import { X, Volume2, VolumeX, Globe, Settings as SettingsIcon, Moon, Sun } from 'lucide-react'
 
-const SettingsPanel = ({ onClose, currentLanguage, onLanguageChange }) => {
+const SettingsPanel = ({ onClose }) => {
   const [settings, setSettings] = useState({
     voiceEnabled: true,
-    language: currentLanguage,
+    language: 'en-US',
     speechRate: 0.9,
     darkMode: true,
     autoListen: false
   })
 
-  const languages = [
-    { code: 'en-US', name: 'English', flag: '🇺🇸' },
-    { code: 'hi-IN', name: 'हिंदी', flag: '🇮🇳' },
-    { code: 'gu-IN', name: 'ગુજરાતી', flag: '🇮🇳' }
-  ]
-
   const handleSettingChange = (key, value) => {
     setSettings(prev => ({ ...prev, [key]: value }))
-    if (key === 'language') {
-      onLanguageChange(value)
-    }
   }
 
   return (
@@ -62,65 +53,41 @@ const SettingsPanel = ({ onClose, currentLanguage, onLanguageChange }) => {
 
         {/* Settings Content */}
         <div className="space-y-6">
-          {/* Language Selection */}
-          <div>
-            <label className="flex items-center space-x-3 mb-3">
-              <Globe className="w-5 h-5 text-primary-400" />
-              <span className="text-white font-medium">Language</span>
-            </label>
-            <div className="grid grid-cols-1 gap-2">
-              {languages.map((lang) => (
-                <motion.button
-                  key={lang.code}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => handleSettingChange('language', lang.code)}
-                  className={`flex items-center space-x-3 p-3 rounded-lg transition-colors ${
-                    settings.language === lang.code
-                      ? 'bg-primary-500/30 border border-primary-500/50'
-                      : 'bg-white/5 hover:bg-white/10'
-                  }`}
-                >
-                  <span className="text-lg">{lang.flag}</span>
-                  <span className="text-white">{lang.name}</span>
-                  {settings.language === lang.code && (
-                    <div className="ml-auto w-2 h-2 bg-primary-400 rounded-full" />
-                  )}
-                </motion.button>
-              ))}
-            </div>
-          </div>
-
           {/* Voice Settings */}
-          <div>
-            <label className="flex items-center space-x-3 mb-3">
-              {settings.voiceEnabled ? (
-                <Volume2 className="w-5 h-5 text-primary-400" />
-              ) : (
-                <VolumeX className="w-5 h-5 text-gray-400" />
-              )}
-              <span className="text-white font-medium">Voice Response</span>
-            </label>
-            <div className="flex items-center space-x-3">
-              <input
-                type="checkbox"
-                checked={settings.voiceEnabled}
-                onChange={(e) => handleSettingChange('voiceEnabled', e.target.checked)}
-                className="w-4 h-4 text-primary-500 bg-gray-700 border-gray-600 rounded focus:ring-primary-500 focus:ring-2"
-              />
-              <span className="text-gray-300 text-sm">
-                {settings.voiceEnabled ? 'Enabled' : 'Disabled'}
-              </span>
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white flex items-center space-x-2">
+              <Volume2 className="w-5 h-5 text-primary-400" />
+              <span>Voice Settings</span>
+            </h3>
+            
+            {/* Voice Enabled */}
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-white font-medium">Voice Response</p>
+                <p className="text-sm text-gray-300">Enable text-to-speech</p>
+              </div>
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={() => handleSettingChange('voiceEnabled', !settings.voiceEnabled)}
+                className={`relative w-12 h-6 rounded-full transition-colors ${
+                  settings.voiceEnabled ? 'bg-primary-500' : 'bg-gray-600'
+                }`}
+              >
+                <motion.div
+                  layout
+                  className={`w-5 h-5 bg-white rounded-full shadow-md ${
+                    settings.voiceEnabled ? 'ml-6' : 'ml-0.5'
+                  }`}
+                />
+              </motion.button>
             </div>
-          </div>
 
-          {/* Speech Rate */}
-          {settings.voiceEnabled && (
+            {/* Speech Rate */}
             <div>
-              <label className="flex items-center space-x-3 mb-3">
-                <Volume2 className="w-5 h-5 text-primary-400" />
-                <span className="text-white font-medium">Speech Rate</span>
-              </label>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-white font-medium">Speech Rate</p>
+                <span className="text-sm text-gray-300">{settings.speechRate}x</span>
+              </div>
               <input
                 type="range"
                 min="0.5"
@@ -128,65 +95,111 @@ const SettingsPanel = ({ onClose, currentLanguage, onLanguageChange }) => {
                 step="0.1"
                 value={settings.speechRate}
                 onChange={(e) => handleSettingChange('speechRate', parseFloat(e.target.value))}
-                className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
+                className="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer slider"
               />
-              <div className="flex justify-between text-xs text-gray-400 mt-1">
-                <span>Slow</span>
-                <span>{settings.speechRate}x</span>
-                <span>Fast</span>
-              </div>
-            </div>
-          )}
-
-          {/* Auto Listen */}
-          <div>
-            <label className="flex items-center space-x-3 mb-3">
-              <div className="w-5 h-5 bg-primary-400 rounded-full" />
-              <span className="text-white font-medium">Auto Listen</span>
-            </label>
-            <div className="flex items-center space-x-3">
-              <input
-                type="checkbox"
-                checked={settings.autoListen}
-                onChange={(e) => handleSettingChange('autoListen', e.target.checked)}
-                className="w-4 h-4 text-primary-500 bg-gray-700 border-gray-600 rounded focus:ring-primary-500 focus:ring-2"
-              />
-              <span className="text-gray-300 text-sm">
-                {settings.autoListen ? 'Enabled' : 'Disabled'}
-              </span>
             </div>
           </div>
 
-          {/* Dark Mode */}
-          <div>
-            <label className="flex items-center space-x-3 mb-3">
-              {settings.darkMode ? (
-                <Moon className="w-5 h-5 text-primary-400" />
-              ) : (
-                <Sun className="w-5 h-5 text-yellow-400" />
-              )}
-              <span className="text-white font-medium">Dark Mode</span>
-            </label>
-            <div className="flex items-center space-x-3">
-              <input
-                type="checkbox"
-                checked={settings.darkMode}
-                onChange={(e) => handleSettingChange('darkMode', e.target.checked)}
-                className="w-4 h-4 text-primary-500 bg-gray-700 border-gray-600 rounded focus:ring-primary-500 focus:ring-2"
-              />
-              <span className="text-gray-300 text-sm">
-                {settings.darkMode ? 'Enabled' : 'Disabled'}
-              </span>
+          {/* Language Settings */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white flex items-center space-x-2">
+              <Globe className="w-5 h-5 text-primary-400" />
+              <span>Language</span>
+            </h3>
+            
+            <select
+              value={settings.language}
+              onChange={(e) => handleSettingChange('language', e.target.value)}
+              className="w-full p-3 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="en-US">English (US)</option>
+              <option value="en-GB">English (UK)</option>
+              <option value="es-ES">Spanish</option>
+              <option value="fr-FR">French</option>
+              <option value="de-DE">German</option>
+              <option value="it-IT">Italian</option>
+            </select>
+          </div>
+
+          {/* Interface Settings */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white flex items-center space-x-2">
+              <SettingsIcon className="w-5 h-5 text-primary-400" />
+              <span>Interface</span>
+            </h3>
+            
+            {/* Dark Mode */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                {settings.darkMode ? (
+                  <Moon className="w-5 h-5 text-primary-400" />
+                ) : (
+                  <Sun className="w-5 h-5 text-yellow-400" />
+                )}
+                <div>
+                  <p className="text-white font-medium">Dark Mode</p>
+                  <p className="text-sm text-gray-300">Use dark theme</p>
+                </div>
+              </div>
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={() => handleSettingChange('darkMode', !settings.darkMode)}
+                className={`relative w-12 h-6 rounded-full transition-colors ${
+                  settings.darkMode ? 'bg-primary-500' : 'bg-gray-600'
+                }`}
+              >
+                <motion.div
+                  layout
+                  className={`w-5 h-5 bg-white rounded-full shadow-md ${
+                    settings.darkMode ? 'ml-6' : 'ml-0.5'
+                  }`}
+                />
+              </motion.button>
+            </div>
+
+            {/* Auto Listen */}
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-white font-medium">Auto Listen</p>
+                <p className="text-sm text-gray-300">Start listening automatically</p>
+              </div>
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={() => handleSettingChange('autoListen', !settings.autoListen)}
+                className={`relative w-12 h-6 rounded-full transition-colors ${
+                  settings.autoListen ? 'bg-primary-500' : 'bg-gray-600'
+                }`}
+              >
+                <motion.div
+                  layout
+                  className={`w-5 h-5 bg-white rounded-full shadow-md ${
+                    settings.autoListen ? 'ml-6' : 'ml-0.5'
+                  }`}
+                />
+              </motion.button>
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="mt-8 pt-6 border-t border-gray-700">
-          <div className="text-center">
-            <p className="text-xs text-gray-400">
-              Current Language: {languages.find(lang => lang.code === settings.language)?.name}
-            </p>
+        <div className="mt-8 pt-6 border-t border-white/10">
+          <div className="flex space-x-3">
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={onClose}
+              className="flex-1 py-3 px-4 bg-gray-600 hover:bg-gray-500 text-white rounded-lg font-medium transition-colors"
+            >
+              Cancel
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={onClose}
+              className="flex-1 py-3 px-4 bg-primary-500 hover:bg-primary-600 text-white rounded-lg font-medium transition-colors"
+            >
+              Save Changes
+            </motion.button>
           </div>
         </div>
       </motion.div>
