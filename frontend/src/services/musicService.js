@@ -1,133 +1,153 @@
-// Music and entertainment service for Spotify, YouTube, podcasts, and radio
+// Music service for basic music functionality and website navigation
 class MusicService {
   constructor() {
-    this.spotifyPlaylists = {
-      'top hits': 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',
-      'chill': 'https://open.spotify.com/playlist/37i9dQZF1DX3WvGXM8H5jI',
-      'workout': 'https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP',
-      'jazz': 'https://open.spotify.com/playlist/37i9dQZF1DXbITWG1ZJKYt',
-      'classical': 'https://open.spotify.com/playlist/37i9dQZF1DX9OZisIoJQhG',
-      'rock': 'https://open.spotify.com/playlist/37i9dQZF1DX5Vy6DFOcx00',
-      'pop': 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',
-      'hip hop': 'https://open.spotify.com/playlist/37i9dQZF1DX5Vy6DFOcx00',
-      'country': 'https://open.spotify.com/playlist/37i9dQZF1DX5Vy6DFOcx00',
-      'electronic': 'https://open.spotify.com/playlist/37i9dQZF1DX5Vy6DFOcx00'
+    this.musicWebsites = {
+      'spotify': 'https://open.spotify.com',
+      'youtube': 'https://www.youtube.com',
+      'apple music': 'https://music.apple.com',
+      'amazon music': 'https://music.amazon.com',
+      'deezer': 'https://www.deezer.com',
+      'tidal': 'https://tidal.com',
+      'pandora': 'https://www.pandora.com',
+      'iheart radio': 'https://www.iheart.com',
+      'radio': 'https://www.iheart.com'
     }
     
-    this.youtubeChannels = {
-      'music': 'https://www.youtube.com/results?search_query=music',
-      'gaming': 'https://www.youtube.com/results?search_query=gaming',
-      'news': 'https://www.youtube.com/results?search_query=news',
-      'comedy': 'https://www.youtube.com/results?search_query=comedy',
-      'education': 'https://www.youtube.com/results?search_query=education',
-      'sports': 'https://www.youtube.com/results?search_query=sports',
-      'cooking': 'https://www.youtube.com/results?search_query=cooking',
-      'travel': 'https://www.youtube.com/results?search_query=travel',
-      'fitness': 'https://www.youtube.com/results?search_query=fitness',
-      'technology': 'https://www.youtube.com/results?search_query=technology'
-    }
-    
-    this.podcasts = {
-      'news': 'https://www.spotify.com/us/podcasts/',
-      'comedy': 'https://www.spotify.com/us/podcasts/',
-      'business': 'https://www.spotify.com/us/podcasts/',
-      'technology': 'https://www.spotify.com/us/podcasts/',
-      'health': 'https://www.spotify.com/us/podcasts/',
-      'education': 'https://www.spotify.com/us/podcasts/',
-      'true crime': 'https://www.spotify.com/us/podcasts/',
-      'sports': 'https://www.spotify.com/us/podcasts/',
-      'music': 'https://www.spotify.com/us/podcasts/',
-      'science': 'https://www.spotify.com/us/podcasts/'
-    }
-    
-    this.radioStations = {
-      'pop radio': 'https://www.iheart.com/pop/',
-      'rock radio': 'https://www.iheart.com/rock/',
-      'jazz radio': 'https://www.iheart.com/jazz/',
-      'classical radio': 'https://www.iheart.com/classical/',
-      'country radio': 'https://www.iheart.com/country/',
-      'hip hop radio': 'https://www.iheart.com/hip-hop/',
-      'electronic radio': 'https://www.iheart.com/electronic/',
-      'news radio': 'https://www.iheart.com/news/',
-      'sports radio': 'https://www.iheart.com/sports/',
-      'talk radio': 'https://www.iheart.com/talk/'
+    this.musicGenres = {
+      'pop': 'pop music',
+      'rock': 'rock music',
+      'jazz': 'jazz music',
+      'classical': 'classical music',
+      'country': 'country music',
+      'hip hop': 'hip hop music',
+      'electronic': 'electronic music',
+      'blues': 'blues music',
+      'folk': 'folk music',
+      'reggae': 'reggae music'
     }
   }
 
-  async playSpotify(playlist) {
-    const normalizedPlaylist = playlist.toLowerCase()
-    
-    if (this.spotifyPlaylists[normalizedPlaylist]) {
-      const url = this.spotifyPlaylists[normalizedPlaylist]
+  // Open music website
+  async openMusicWebsite(website) {
+    try {
+      const normalizedWebsite = website.toLowerCase()
+      const url = this.musicWebsites[normalizedWebsite]
+      
+      if (url) {
       window.open(url, '_blank')
-      return `Playing ${playlist} playlist on Spotify!`
+        return `Opening ${website} for you.`
+      } else {
+        return `I don't recognize ${website}. I can open Spotify, YouTube, Apple Music, and other popular music sites.`
+      }
+    } catch (error) {
+      console.error('Error opening music website:', error)
+      return "Sorry, I couldn't open that music website right now."
     }
-    
-    // Search for the playlist
-    const searchUrl = `https://open.spotify.com/search/${encodeURIComponent(playlist)}`
-    window.open(searchUrl, '_blank')
-    return `Searching for "${playlist}" on Spotify!`
   }
 
-  async playYouTube(query) {
-    const normalizedQuery = query.toLowerCase()
-    
-    if (this.youtubeChannels[normalizedQuery]) {
-      const url = this.youtubeChannels[normalizedQuery]
-      window.open(url, '_blank')
-      return `Opening ${query} videos on YouTube!`
-    }
-    
-    // Search for the query
+  // Search for music on YouTube
+  async searchYouTube(query) {
+    try {
     const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
     window.open(searchUrl, '_blank')
-    return `Searching for "${query}" on YouTube!`
+      return `Searching YouTube for "${query}". Opening results in a new tab.`
+    } catch (error) {
+      console.error('Error searching YouTube:', error)
+      return "Sorry, I couldn't search YouTube right now."
+    }
   }
 
-  async playPodcast(category) {
-    const normalizedCategory = category.toLowerCase()
-    
-    if (this.podcasts[normalizedCategory]) {
-      const url = this.podcasts[normalizedCategory]
-      window.open(url, '_blank')
-      return `Opening ${category} podcasts!`
+  // Search for music on Spotify
+  async searchSpotify(query) {
+    try {
+      const searchUrl = `https://open.spotify.com/search/${encodeURIComponent(query)}`
+      window.open(searchUrl, '_blank')
+      return `Searching Spotify for "${query}". Opening results in a new tab.`
+    } catch (error) {
+      console.error('Error searching Spotify:', error)
+      return "Sorry, I couldn't search Spotify right now."
+    }
+  }
+
+  // Get music recommendations
+  getMusicRecommendations(genre = null) {
+    const recommendations = {
+      'pop': [
+        'Top 40 hits',
+        'Latest pop releases',
+        'Pop classics',
+        'Pop dance hits'
+      ],
+      'rock': [
+        'Classic rock',
+        'Alternative rock',
+        'Hard rock',
+        'Indie rock'
+      ],
+      'jazz': [
+        'Smooth jazz',
+        'Traditional jazz',
+        'Modern jazz',
+        'Jazz fusion'
+      ],
+      'classical': [
+        'Symphony classics',
+        'Piano masterpieces',
+        'Orchestral works',
+        'Chamber music'
+      ]
     }
     
-    // Search for podcasts
-    const searchUrl = `https://www.spotify.com/us/podcasts/search/${encodeURIComponent(category)}`
-    window.open(searchUrl, '_blank')
-    return `Searching for "${category}" podcasts!`
-  }
-
-  async playRadio(station) {
-    const normalizedStation = station.toLowerCase()
-    
-    if (this.radioStations[normalizedStation]) {
-      const url = this.radioStations[normalizedStation]
-      window.open(url, '_blank')
-      return `Playing ${station} radio!`
+    if (genre && recommendations[genre.toLowerCase()]) {
+      return recommendations[genre.toLowerCase()]
     }
     
-    // Search for radio stations
-    const searchUrl = `https://www.iheart.com/search/?searchTerm=${encodeURIComponent(station)}`
-    window.open(searchUrl, '_blank')
-    return `Searching for "${station}" radio stations!`
+    // Return general recommendations
+    return [
+      'Top hits of the week',
+      'New releases',
+      'Trending songs',
+      'Classic favorites'
+    ]
   }
 
+  // Extract music command from voice input
   extractMusicCommand(command) {
     const patterns = [
-      /play (.+) on spotify/i,
-      /spotify (.+)/i,
+      /play (?:some )?(.+)/i,
       /play (.+) music/i,
-      /music (.+)/i
+      /start (.+) music/i,
+      /listen to (.+)/i,
+      /put on (.+)/i
     ]
     
     for (const pattern of patterns) {
       const match = command.match(pattern)
       if (match) {
+        const query = match[1].trim()
+        
+        // Check if it's a genre
+        if (this.musicGenres[query.toLowerCase()]) {
+          return {
+            type: 'genre',
+            query: query,
+            genre: query.toLowerCase()
+          }
+        }
+        
+        // Check if it's a website
+        if (this.musicWebsites[query.toLowerCase()]) {
+          return {
+            type: 'website',
+            query: query,
+            website: query.toLowerCase()
+          }
+        }
+        
+        // General music search
         return {
-          type: 'spotify',
-          query: match[1].trim()
+          type: 'search',
+          query: query
         }
       }
     }
@@ -135,12 +155,13 @@ class MusicService {
     return null
   }
 
+  // Extract YouTube command
   extractYouTubeCommand(command) {
     const patterns = [
       /play (.+) on youtube/i,
       /youtube (.+)/i,
-      /watch (.+) on youtube/i,
-      /search (.+) on youtube/i
+      /search youtube for (.+)/i,
+      /find (.+) on youtube/i
     ]
     
     for (const pattern of patterns) {
@@ -156,18 +177,20 @@ class MusicService {
     return null
   }
 
-  extractPodcastCommand(command) {
+  // Extract Spotify command
+  extractSpotifyCommand(command) {
     const patterns = [
-      /play (.+) podcast/i,
-      /podcast (.+)/i,
-      /listen to (.+) podcast/i
+      /play (.+) on spotify/i,
+      /spotify (.+)/i,
+      /search spotify for (.+)/i,
+      /find (.+) on spotify/i
     ]
     
     for (const pattern of patterns) {
       const match = command.match(pattern)
       if (match) {
         return {
-          type: 'podcast',
+          type: 'spotify',
           query: match[1].trim()
         }
       }
@@ -176,19 +199,25 @@ class MusicService {
     return null
   }
 
-  extractRadioCommand(command) {
+  // Extract website command
+  extractWebsiteCommand(command) {
     const patterns = [
-      /play (.+) radio/i,
-      /radio (.+)/i,
-      /listen to (.+) radio/i
+      /open (.+)/i,
+      /go to (.+)/i,
+      /visit (.+)/i,
+      /navigate to (.+)/i
     ]
     
     for (const pattern of patterns) {
       const match = command.match(pattern)
       if (match) {
+        const website = match[1].trim().toLowerCase()
+        if (this.musicWebsites[website]) {
         return {
-          type: 'radio',
-          query: match[1].trim()
+            type: 'website',
+            query: website,
+            website: website
+          }
         }
       }
     }
@@ -196,63 +225,96 @@ class MusicService {
     return null
   }
 
-  getMusicSuggestions() {
+  // Get music suggestions based on time of day
+  getTimeBasedSuggestions() {
+    const hour = new Date().getHours()
+    
+    if (hour >= 6 && hour < 12) {
+      return [
+        'Upbeat morning music',
+        'Energy-boosting songs',
+        'Motivational tracks',
+        'Fresh start playlist'
+      ]
+    } else if (hour >= 12 && hour < 17) {
+      return [
+        'Afternoon vibes',
+        'Productivity music',
+        'Focus playlist',
+        'Work-friendly tunes'
+      ]
+    } else if (hour >= 17 && hour < 21) {
+      return [
+        'Evening relaxation',
+        'Dinner music',
+        'Chill vibes',
+        'Sunset playlist'
+      ]
+    } else {
     return [
-      'Play top hits on Spotify',
-      'Play chill music',
-      'Play workout music',
-      'Play jazz on Spotify',
-      'Play classical music',
-      'Play rock music',
-      'Play pop music',
-      'Play hip hop on Spotify',
-      'Play country music',
-      'Play electronic music'
-    ]
+        'Night time music',
+        'Sleep sounds',
+        'Calm melodies',
+        'Lullaby playlist'
+      ]
+    }
   }
 
-  getYouTubeSuggestions() {
-    return [
-      'Play music on YouTube',
-      'Watch gaming videos',
-      'Watch news on YouTube',
-      'Watch comedy videos',
-      'Watch educational content',
-      'Watch sports videos',
-      'Watch cooking videos',
-      'Watch travel videos',
-      'Watch fitness videos',
-      'Watch technology videos'
-    ]
+  // Get music mood suggestions
+  getMoodBasedSuggestions(mood) {
+    const moodMusic = {
+      'happy': ['Upbeat pop', 'Feel-good songs', 'Party music', 'Summer hits'],
+      'sad': ['Comforting ballads', 'Emotional songs', 'Healing music', 'Soft melodies'],
+      'energetic': ['High-energy tracks', 'Workout music', 'Dance hits', 'Rock anthems'],
+      'relaxed': ['Ambient sounds', 'Nature music', 'Smooth jazz', 'Classical pieces'],
+      'focused': ['Instrumental music', 'Lo-fi beats', 'Classical focus', 'Study music'],
+      'romantic': ['Love songs', 'Romantic ballads', 'Intimate music', 'Couple songs']
+    }
+    
+    return moodMusic[mood.toLowerCase()] || ['Popular music', 'Top hits', 'Trending songs']
   }
 
-  getPodcastSuggestions() {
-    return [
-      'Play news podcasts',
-      'Play comedy podcasts',
-      'Play business podcasts',
-      'Play technology podcasts',
-      'Play health podcasts',
-      'Play education podcasts',
-      'Play true crime podcasts',
-      'Play sports podcasts',
-      'Play music podcasts',
-      'Play science podcasts'
+  // Get music trivia
+  getMusicTrivia() {
+    const trivia = [
+      "The longest recorded song is 'Longplayer' which has been playing since 1999 and will continue until 2999.",
+      "The shortest recorded song is 'You Suffer' by Napalm Death, lasting just 1.316 seconds.",
+      "The most expensive musical instrument ever sold was a Stradivarius violin for $16 million.",
+      "The first song played in space was 'Happy Birthday' by the Apollo 11 astronauts.",
+      "The most covered song in history is 'Yesterday' by The Beatles, with over 2,200 cover versions.",
+      "The first music video ever made was 'Video Killed the Radio Star' by The Buggles in 1979.",
+      "The longest concert ever performed lasted 639 hours and 34 minutes.",
+      "The most expensive concert ticket ever sold was for a 2010 Paul McCartney concert at $1,000,000."
     ]
+    
+    return trivia[Math.floor(Math.random() * trivia.length)]
   }
 
-  getRadioSuggestions() {
+  // Get music facts
+  getMusicFacts() {
+    const facts = [
+      "Listening to music can reduce anxiety by up to 65%.",
+      "Your heartbeat changes to mimic the music you listen to.",
+      "Music can help plants grow faster.",
+      "The human brain releases dopamine when listening to music.",
+      "Classical music can improve memory and concentration.",
+      "Music therapy is used in hospitals to help patients recover.",
+      "The average person listens to music for 4 hours per day.",
+      "Music can help reduce pain and improve mood during exercise."
+    ]
+    
+    return facts[Math.floor(Math.random() * facts.length)]
+  }
+
+  // Get music commands help
+  getMusicCommandsHelp() {
     return [
-      'Play pop radio',
-      'Play rock radio',
-      'Play jazz radio',
-      'Play classical radio',
-      'Play country radio',
-      'Play hip hop radio',
-      'Play electronic radio',
-      'Play news radio',
-      'Play sports radio',
-      'Play talk radio'
+      "Say 'play pop music' to hear pop songs",
+      "Say 'open Spotify' to go to Spotify",
+      "Say 'search YouTube for jazz' to find jazz on YouTube",
+      "Say 'play relaxing music' for calming tunes",
+      "Say 'music trivia' for interesting music facts",
+      "Say 'music recommendations' for song suggestions"
     ]
   }
 }

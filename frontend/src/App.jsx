@@ -29,19 +29,22 @@ import {
   Coffee,
   Sun,
   Moon,
-  Zap
+  Zap,
+  X,
+  Pause,
+  Square
 } from 'lucide-react'
 import weatherService from './services/weatherService'
 import webSearchService from './services/webSearchService'
-import systemControlService from './services/systemControlService'
 import reminderService from './services/reminderService'
 import musicService from './services/musicService'
 import aiService from './services/aiService'
-import smartHomeService from './services/smartHomeService'
+import { processCommand } from './utils/commandProcessor'
 
 function App() {
   const [isListening, setIsListening] = useState(false)
   const [isSpeaking, setIsSpeaking] = useState(false)
+  const [isPaused, setIsPaused] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [conversations, setConversations] = useState([])
   const [assistantResponse, setAssistantResponse] = useState('')
@@ -104,322 +107,6 @@ function App() {
     }
   }, [])
 
-  const addConversation = (type, content, timestamp) => {
-    setConversations(prev => [...prev, { type, content, timestamp }])
-  }
-
-  const handleVoiceCommand = async (command) => {
-    addConversation('user', command, new Date())
-    setIsProcessing(true)
-    
-    try {
-      // Process command locally for now
-      const response = await processCommand(command)
-      setAssistantResponse(response)
-      addConversation('assistant', response, new Date())
-      setIsProcessing(false)
-      setIsSpeaking(true)
-      
-      // Speak the response
-      speakResponse(response)
-      
-      setTimeout(() => {
-        setIsSpeaking(false)
-      }, 3000)
-    } catch (error) {
-      console.error('Error processing command:', error)
-      const errorResponse = 'Sorry, I encountered an error processing your command.'
-      setAssistantResponse(errorResponse)
-      addConversation('assistant', errorResponse, new Date())
-      setIsProcessing(false)
-    }
-  }
-
-  const processCommand = async (command) => {
-    const lowerCommand = command.toLowerCase()
-    
-    // Wake word detection
-    if (lowerCommand.includes('hey assistant') || lowerCommand.includes('hello assistant')) {
-      return 'Hello! I\'m listening. How can I help you?'
-    }
-    
-    // System control - Open apps/websites
-    const appName = systemControlService.extractAppName(command)
-    console.log('Extracted app name:', appName, 'from command:', command)
-    if (appName) {
-      try {
-        const result = await systemControlService.openApp(appName)
-        console.log('System control result:', result)
-        return result
-      } catch (error) {
-        console.error('System control error:', error)
-        return "Sorry, I couldn't open that application."
-      }
-    }
-    
-    // Music & Entertainment functionality
-    const musicCommand = musicService.extractMusicCommand(command)
-    if (musicCommand) {
-      try {
-        return await musicService.playSpotify(musicCommand.query)
-      } catch (error) {
-        return "Sorry, I couldn't play that music."
-      }
-    }
-    
-    const youtubeCommand = musicService.extractYouTubeCommand(command)
-    if (youtubeCommand) {
-      try {
-        return await musicService.playYouTube(youtubeCommand.query)
-      } catch (error) {
-        return "Sorry, I couldn't search YouTube."
-      }
-    }
-    
-    const podcastCommand = musicService.extractPodcastCommand(command)
-    if (podcastCommand) {
-      try {
-        return await musicService.playPodcast(podcastCommand.query)
-      } catch (error) {
-        return "Sorry, I couldn't find that podcast."
-      }
-    }
-    
-    const radioCommand = musicService.extractRadioCommand(command)
-    if (radioCommand) {
-      try {
-        return await musicService.playRadio(radioCommand.query)
-      } catch (error) {
-        return "Sorry, I couldn't play that radio station."
-      }
-    }
-    
-    // AI & Translation functionality
-    const translationCommand = aiService.extractTranslationCommand(command)
-    if (translationCommand) {
-      try {
-        return await aiService.translateText(translationCommand.text, translationCommand.targetLanguage)
-      } catch (error) {
-        return "Sorry, I couldn't translate that text."
-      }
-    }
-    
-    const voiceNoteCommand = aiService.extractVoiceNoteCommand(command)
-    if (voiceNoteCommand) {
-      try {
-        return await aiService.createVoiceNote(voiceNoteCommand)
-      } catch (error) {
-        return "Sorry, I couldn't create that voice note."
-      }
-    }
-    
-    const taskCommand = aiService.extractTaskCommand(command)
-    if (taskCommand) {
-      try {
-        return await aiService.createTask(taskCommand)
-      } catch (error) {
-        return "Sorry, I couldn't create that task."
-      }
-    }
-    
-    // Smart Home functionality
-    const lightCommand = smartHomeService.extractLightCommand(command)
-    if (lightCommand) {
-      try {
-        return await smartHomeService.controlLights(lightCommand.room, lightCommand.action)
-      } catch (error) {
-        return "Sorry, I couldn't control the lights."
-      }
-    }
-    
-    const thermostatCommand = smartHomeService.extractThermostatCommand(command)
-    if (thermostatCommand) {
-      try {
-        return await smartHomeService.controlThermostat(thermostatCommand.action, thermostatCommand.temperature)
-      } catch (error) {
-        return "Sorry, I couldn't control the thermostat."
-      }
-    }
-    
-    const securityCommand = smartHomeService.extractSecurityCommand(command)
-    if (securityCommand) {
-      try {
-        return await smartHomeService.controlSecurity(securityCommand.action)
-      } catch (error) {
-        return "Sorry, I couldn't control the security system."
-      }
-    }
-    
-    const sceneCommand = smartHomeService.extractSceneCommand(command)
-    if (sceneCommand) {
-      try {
-        return await smartHomeService.activateScene(sceneCommand)
-      } catch (error) {
-        return "Sorry, I couldn't activate that scene."
-      }
-    }
-    
-    // System control - System commands
-    const systemCommand = systemControlService.extractSystemCommand(command)
-    if (systemCommand) {
-      try {
-        return await systemControlService.executeSystemCommand(systemCommand)
-      } catch (error) {
-        return "Sorry, I couldn't execute that system command."
-      }
-    }
-    
-    // Reminder functionality
-    const reminderInfo = reminderService.extractReminderInfo(command)
-    if (reminderInfo && reminderInfo.time) {
-      try {
-        return await reminderService.setReminder(reminderInfo.text, reminderInfo.time)
-      } catch (error) {
-        return "Sorry, I couldn't set that reminder."
-      }
-    }
-    
-    // Timer functionality
-    const timerInfo = reminderService.extractTimerInfo(command)
-    if (timerInfo && timerInfo.duration) {
-      try {
-        return await reminderService.setTimer(timerInfo.duration, timerInfo.label)
-      } catch (error) {
-        return "Sorry, I couldn't set that timer."
-      }
-    }
-    
-    // Alarm functionality
-    const alarmInfo = reminderService.extractAlarmInfo(command)
-    if (alarmInfo && alarmInfo.time) {
-      try {
-        return await reminderService.setAlarm(alarmInfo.time, alarmInfo.label)
-      } catch (error) {
-        return "Sorry, I couldn't set that alarm."
-      }
-    }
-    
-    // Weather functionality
-    if (lowerCommand.includes('weather') || lowerCommand.includes('temperature')) {
-      try {
-        const cityMatch = command.match(/weather (?:in|for|at) (\w+)/i)
-        const city = cityMatch ? cityMatch[1] : 'your location'
-        const weather = await weatherService.getWeather(city)
-        return weatherService.formatWeatherResponse(weather)
-      } catch (error) {
-        return "Sorry, I couldn't get the weather information right now."
-      }
-    }
-    
-    // Web search functionality
-    const searchQuery = webSearchService.extractSearchQuery(command)
-    if (searchQuery) {
-      try {
-        const searchResult = await webSearchService.search(searchQuery)
-        return webSearchService.formatSearchResponse(searchResult)
-      } catch (error) {
-        return "Sorry, I couldn't perform the search right now."
-      }
-    }
-    
-    // Calculator functionality
-    if (lowerCommand.includes('calculate') || lowerCommand.includes('math') || lowerCommand.includes('+') || lowerCommand.includes('-') || lowerCommand.includes('*') || lowerCommand.includes('/')) {
-      try {
-        // Extract numbers and operations
-        const numbers = command.match(/\d+/g)
-        const operations = command.match(/(plus|minus|times|divided by|multiply|add|subtract|\+|\-|\*|\/)/gi)
-        
-        if (numbers && numbers.length >= 2 && operations) {
-          const num1 = parseInt(numbers[0])
-          const num2 = parseInt(numbers[1])
-          const op = operations[0].toLowerCase()
-          
-          let result
-          let operationText
-          
-          switch (op) {
-            case 'plus':
-            case 'add':
-            case '+':
-              result = num1 + num2
-              operationText = 'plus'
-              break
-            case 'minus':
-            case 'subtract':
-            case '-':
-              result = num1 - num2
-              operationText = 'minus'
-              break
-            case 'times':
-            case 'multiply':
-            case '*':
-              result = num1 * num2
-              operationText = 'times'
-              break
-            case 'divided by':
-            case '/':
-              result = num1 / num2
-              operationText = 'divided by'
-              break
-            default:
-              return "I can perform basic math operations: plus, minus, times, and divided by."
-          }
-          
-          return `The result of ${num1} ${operationText} ${num2} is ${result}`
-        } else {
-          return "I can help with basic math. Try saying something like 'calculate 5 plus 3' or 'what is 10 times 2'"
-        }
-      } catch (error) {
-        return "I'm sorry, I couldn't understand the calculation. Please try again."
-      }
-    }
-    
-    if (lowerCommand.includes('time') || lowerCommand.includes('what time')) {
-      return `The current time is ${new Date().toLocaleTimeString()}`
-    }
-    
-    if (lowerCommand.includes('date') || lowerCommand.includes('what day')) {
-      return `Today is ${new Date().toLocaleDateString()}`
-    }
-    
-    if (lowerCommand.includes('joke') || lowerCommand.includes('funny')) {
-      const jokes = [
-        "Why don't scientists trust atoms? Because they make up everything!",
-        "Why did the scarecrow win an award? Because he was outstanding in his field!",
-        "What do you call a fake noodle? An impasta!",
-        "Why don't eggs tell jokes? They'd crack each other up!",
-        "What do you call a bear with no teeth? A gummy bear!"
-      ]
-      return jokes[Math.floor(Math.random() * jokes.length)]
-    }
-    
-    if (lowerCommand.includes('hello') || lowerCommand.includes('hi')) {
-      return 'Hello! How can I assist you today?'
-    }
-    
-    if (lowerCommand.includes('help') || lowerCommand.includes('what can you do')) {
-      return 'I can help you with music (Spotify, YouTube, podcasts, radio), translation, voice notes, tasks, smart home control (lights, thermostat, security), system control, reminders, timers, alarms, weather, search, calculations, jokes, and much more! Try saying "play top hits on Spotify", "translate hello to Spanish", "turn on living room lights", or "activate movie mode"!'
-    }
-    
-    // Try AI service for intelligent responses
-    const aiResponse = await aiService.getIntelligentResponse(command)
-    if (aiResponse) {
-      return aiResponse
-    }
-    
-    return `I heard you say: "${command}". I can help with music, translation, smart home control, tasks, voice notes, system control, reminders, timers, alarms, weather, search, calculations, and more! Try saying "help" to see what I can do.`
-  }
-
-  const speakResponse = (text) => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(text)
-      utterance.rate = 0.9
-      utterance.pitch = 1
-      utterance.volume = 1
-      speechSynthesis.speak(utterance)
-    }
-  }
-
   const toggleListening = () => {
     if (!isSupported) {
       alert('Speech recognition is not supported in this browser. Please use Chrome or Edge.')
@@ -433,61 +120,263 @@ function App() {
     }
   }
 
+  const handleVoiceCommand = async (command) => {
+    setIsProcessing(true)
+    addConversation('user', command, new Date())
+    
+    try {
+      const response = await processCommand(command)
+      setAssistantResponse(response)
+      addConversation('assistant', response, new Date())
+      speakResponse(response)
+    } catch (error) {
+      console.error('Error processing command:', error)
+      const errorResponse = "I'm sorry, I encountered an error processing your request."
+      setAssistantResponse(errorResponse)
+      addConversation('assistant', errorResponse, new Date())
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const pauseSpeaking = () => {
+    if ('speechSynthesis' in window) {
+      speechSynthesis.pause()
+      setIsPaused(true)
+    }
+  }
+
+  const resumeSpeaking = () => {
+    if ('speechSynthesis' in window) {
+      speechSynthesis.resume()
+      setIsPaused(false)
+    }
+  }
+
+  const stopSpeaking = () => {
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel()
+      setIsSpeaking(false)
+      setIsPaused(false)
+    }
+  }
+
+  const speakResponse = (text) => {
+    if ('speechSynthesis' in window) {
+      setIsSpeaking(true)
+      setIsPaused(false)
+      const utterance = new SpeechSynthesisUtterance(text)
+      
+      utterance.rate = 0.9
+      utterance.pitch = 1
+      utterance.volume = 1
+      
+      utterance.onend = () => {
+        setIsSpeaking(false)
+        setIsPaused(false)
+      }
+      
+      utterance.onerror = () => {
+        setIsSpeaking(false)
+        setIsPaused(false)
+      }
+      
+      speechSynthesis.speak(utterance)
+    }
+  }
+
+  const addConversation = (type, content, timestamp) => {
+    setConversations(prev => [...prev, { type, content, timestamp }])
+  }
+
   const formatTime = (timestamp) => {
-    return new Date(timestamp).toLocaleTimeString([], { 
-      hour: '2-digit', 
-      minute: '2-digit' 
-    })
+    return timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  }
+
+  const handleFeatureClick = (feature) => {
+    // Handle feature clicks for remaining functionality
+    switch (feature) {
+      case 'alarm':
+        handleVoiceCommand('set alarm for tomorrow at 8 AM')
+              break
+      case 'timer':
+        handleVoiceCommand('set timer for 5 minutes')
+              break
+      case 'notes':
+        handleVoiceCommand('create voice note')
+              break
+            default:
+        console.log('Feature clicked:', feature)
+    }
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900">
       {/* Header */}
-      <header className="glass-effect border-b border-white/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
+      <header className="bg-dark-800/50 backdrop-blur-sm border-b border-gray-700 p-4">
+        <div className="flex items-center justify-between max-w-7xl mx-auto">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center">
                 <Sparkles className="w-6 h-6 text-white" />
               </div>
-              <div>
                 <h1 className="text-xl font-bold text-white">AI Voice Assistant</h1>
-                <p className="text-sm text-gray-300">Powered by AI</p>
-              </div>
             </div>
             
+          <div className="flex items-center space-x-4">
             {/* Connection Status */}
             <div className="flex items-center space-x-2">
-              <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-400' : 'bg-red-400'}`} />
+              {isConnected ? (
+                <Wifi className="w-5 h-5 text-green-400" />
+              ) : (
+                <WifiOff className="w-5 h-5 text-red-400" />
+              )}
               <span className="text-sm text-gray-300">
                 {isConnected ? 'Connected' : 'Disconnected'}
               </span>
-              {isConnected ? (
-                <Wifi className="w-4 h-4 text-green-400" />
-              ) : (
-                <WifiOff className="w-4 h-4 text-red-400" />
-              )}
             </div>
             
-            <div className="flex items-center space-x-4">
+            {/* Settings Button */}
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => setShowSettings(!showSettings)}
-                className="p-2 rounded-lg glass-effect hover:bg-white/20 transition-colors"
+              onClick={() => setShowSettings(true)}
+              className="p-2 bg-white/10 rounded-lg hover:bg-white/20 transition-colors"
               >
                 <Settings className="w-5 h-5 text-white" />
               </motion.button>
-            </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Voice Assistant */}
-          <div className="lg:col-span-2">
+      {/* Main Layout */}
+      <div className="flex h-[calc(100vh-80px)]">
+        {/* Left Sidebar - Conversation History */}
+        <div className="w-80 bg-dark-800/30 border-r border-gray-700 p-4 overflow-y-auto">
+          <ConversationHistory conversations={conversations} formatTime={formatTime} />
+        </div>
+
+        {/* Main Content Area */}
+        <div className="flex-1 p-6 overflow-y-auto">
+          <div className="max-w-4xl mx-auto">
+            <VoiceInterface 
+              isListening={isListening}
+              isSpeaking={isSpeaking}
+              isPaused={isPaused}
+              isProcessing={isProcessing}
+              isSupported={isSupported}
+              transcript={transcript}
+              assistantResponse={assistantResponse}
+              toggleListening={toggleListening}
+              pauseSpeaking={pauseSpeaking}
+              resumeSpeaking={resumeSpeaking}
+              stopSpeaking={stopSpeaking}
+            />
+
+            <QuickActions handleVoiceCommand={handleVoiceCommand} />
+          </div>
+        </div>
+
+        {/* Right Sidebar - Feature Icons */}
+        <div className="w-20 bg-dark-800/30 border-l border-gray-700 p-4">
+          <RightSidebar onFeatureClick={handleFeatureClick} />
+        </div>
+      </div>
+
+      {/* Settings Panel */}
+      <AnimatePresence>
+        {showSettings && (
+          <SettingsPanel onClose={() => setShowSettings(false)} />
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+// Conversation History Component
+const ConversationHistory = ({ conversations, formatTime }) => {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center space-x-2 mb-4">
+        <MessageCircle className="w-5 h-5 text-primary-400" />
+        <h3 className="text-lg font-semibold text-white">Conversation History</h3>
+      </div>
+      
+      <div className="space-y-3 max-h-96 overflow-y-auto">
+        {conversations.length === 0 ? (
+          <div className="text-center py-8 text-gray-400">
+            <MessageCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
+            <p className="text-sm">No conversations yet</p>
+            <p className="text-xs mt-1">Start talking to see your history here</p>
+          </div>
+        ) : (
+          conversations.map((conversation, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: index * 0.1 }}
+              className={`flex space-x-3 ${
+                conversation.type === 'user' ? 'justify-end' : 'justify-start'
+              }`}
+            >
+              {conversation.type === 'assistant' && (
+                <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Sparkles className="w-4 h-4 text-white" />
+                </div>
+              )}
+              
+              <div
+                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${
+                  conversation.type === 'user'
+                    ? 'bg-primary-500 text-white'
+                    : 'bg-white/10 text-white'
+                }`}
+              >
+                <p className="text-sm">{conversation.content}</p>
+                <div className="flex items-center space-x-1 mt-1">
+                  <Clock className="w-3 h-3 opacity-50" />
+                  <span className="text-xs opacity-50">
+                    {formatTime(conversation.timestamp)}
+                  </span>
+                </div>
+              </div>
+              
+              {conversation.type === 'user' && (
+                <div className="w-8 h-8 bg-gray-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <MessageCircle className="w-4 h-4 text-white" />
+                </div>
+              )}
+            </motion.div>
+          ))
+        )}
+      </div>
+      
+      {conversations.length > 0 && (
+        <div className="mt-4 pt-4 border-t border-white/10">
+          <p className="text-xs text-gray-400 text-center">
+            {conversations.length} conversation{conversations.length !== 1 ? 's' : ''}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Voice Interface Component
+const VoiceInterface = ({ 
+  isListening, 
+  isSpeaking, 
+  isPaused, 
+  isProcessing, 
+  isSupported, 
+  transcript, 
+  assistantResponse, 
+  toggleListening, 
+  pauseSpeaking, 
+  resumeSpeaking, 
+  stopSpeaking 
+}) => {
+  return (
             <div className="space-y-8">
               {/* Main Voice Interface */}
               <motion.div
@@ -540,7 +429,7 @@ function App() {
                             animate={{ rotate: [0, 10, -10, 0] }}
                             transition={{ duration: 1, repeat: Infinity }}
                           >
-                            <div className="w-5 h-5 border-2 border-primary-400 border-t-transparent rounded-full animate-spin" />
+                    <Mic className="w-5 h-5" />
                           </motion.div>
                           <span className="text-sm font-medium">Listening...</span>
                         </motion.div>
@@ -591,40 +480,83 @@ function App() {
                   </div>
                 </div>
 
-                {/* Voice Button */}
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={toggleListening}
-                  disabled={!isSupported || isProcessing}
-                  className={`relative w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 ${
-                    isListening 
-                      ? 'bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/50' 
-                      : 'bg-primary-500 hover:bg-primary-600 shadow-lg shadow-primary-500/50'
-                  } ${!isSupported || isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
-                >
-                  <AnimatePresence mode="wait">
-                    {isListening ? (
-                      <motion.div
-                        key="mic-off"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                      >
-                        <MicOff className="w-8 h-8 text-white" />
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="mic"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                      >
-                        <Mic className="w-8 h-8 text-white" />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.button>
+                 {/* Voice Button */}
+                 <motion.button
+                   whileHover={{ scale: 1.05 }}
+                   whileTap={{ scale: 0.95 }}
+                   onClick={toggleListening}
+                   disabled={!isSupported || isProcessing}
+                   className={`relative w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 ${
+                     isListening 
+                       ? 'bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/50' 
+                       : 'bg-primary-500 hover:bg-primary-600 shadow-lg shadow-primary-500/50'
+                   } ${!isSupported || isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                 >
+                   <AnimatePresence mode="wait">
+                     {isListening ? (
+                       <motion.div
+                         key="mic-off"
+                         initial={{ opacity: 0, scale: 0.8 }}
+                         animate={{ opacity: 1, scale: 1 }}
+                         exit={{ opacity: 0, scale: 0.8 }}
+                       >
+                         <MicOff className="w-8 h-8 text-white" />
+                       </motion.div>
+                     ) : (
+                       <motion.div
+                         key="mic"
+                         initial={{ opacity: 0, scale: 0.8 }}
+                         animate={{ opacity: 1, scale: 1 }}
+                         exit={{ opacity: 0, scale: 0.8 }}
+                       >
+                         <Mic className="w-8 h-8 text-white" />
+                       </motion.div>
+                     )}
+                   </AnimatePresence>
+                 </motion.button>
+
+                 {/* Speaking Control Buttons */}
+                 <AnimatePresence>
+                   {isSpeaking && (
+                     <div className="flex items-center justify-center space-x-3 mt-4">
+                       {/* Pause/Resume Button */}
+                       <motion.button
+                         initial={{ opacity: 0, scale: 0.8 }}
+                         animate={{ opacity: 1, scale: 1 }}
+                         exit={{ opacity: 0, scale: 0.8 }}
+                         whileHover={{ scale: 1.1 }}
+                         whileTap={{ scale: 0.9 }}
+                         onClick={isPaused ? resumeSpeaking : pauseSpeaking}
+                         className={`w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 ${
+                           isPaused 
+                             ? 'bg-green-500 hover:bg-green-600 shadow-green-500/50' 
+                             : 'bg-yellow-500 hover:bg-yellow-600 shadow-yellow-500/50'
+                         }`}
+                         title={isPaused ? 'Resume speaking' : 'Pause speaking'}
+                       >
+                         {isPaused ? (
+                           <Play className="w-5 h-5 text-white" />
+                         ) : (
+                           <Pause className="w-5 h-5 text-white" />
+                         )}
+                       </motion.button>
+
+                       {/* Stop Button */}
+                       <motion.button
+                         initial={{ opacity: 0, scale: 0.8 }}
+                         animate={{ opacity: 1, scale: 1 }}
+                         exit={{ opacity: 0, scale: 0.8 }}
+                         whileHover={{ scale: 1.1 }}
+                         whileTap={{ scale: 0.9 }}
+                         onClick={stopSpeaking}
+                         className="w-12 h-12 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center shadow-lg shadow-red-500/50 transition-all duration-300"
+                         title="Stop speaking"
+                       >
+                         <Square className="w-5 h-5 text-white" />
+                       </motion.button>
+                     </div>
+                   )}
+                 </AnimatePresence>
 
                 {/* Transcript Display */}
                 <AnimatePresence>
@@ -671,25 +603,17 @@ function App() {
                     </div>
                     <div className="flex items-center space-x-2">
                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
-                      <span className="text-gray-300">"What's the date?"</span>
+              <span className="text-gray-300">"What's the weather like?"</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
-                      <span className="text-gray-300">"Tell me a joke"</span>
+              <span className="text-gray-300">"Set a reminder for tomorrow at 9 AM"</span>
                     </div>
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
-                      <span className="text-gray-300">"Hello" or "Hi"</span>
-                    </div>
-                                         <div className="flex items-center space-x-2">
-                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
-                       <span className="text-gray-300">"Weather in London"</span>
-                     </div>
-                     <div className="flex items-center space-x-2">
-                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
-                       <span className="text-gray-300">"Search for pizza"</span>
+              <span className="text-gray-300">"Open Spotify"</span>
                      </div>
                      <div className="flex items-center space-x-2">
                        <div className="w-2 h-2 bg-primary-400 rounded-full" />
@@ -697,295 +621,284 @@ function App() {
                      </div>
                      <div className="flex items-center space-x-2">
                        <div className="w-2 h-2 bg-primary-400 rounded-full" />
-                       <span className="text-gray-300">"Help"</span>
-                     </div>
-                     <div className="flex items-center space-x-2">
-                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
-                       <span className="text-gray-300">"What can you do?"</span>
+              <span className="text-gray-300">"Search for artificial intelligence"</span>
                      </div>
                   </div>
                 </div>
               </motion.div>
             </div>
-          </div>
+  )
+}
 
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Quick Actions */}
+// Quick Actions Component
+const QuickActions = ({ handleVoiceCommand }) => {
+  const actions = [
+    { icon: Clock, label: 'Time', command: 'What time is it?' },
+    { icon: Cloud, label: 'Weather', command: 'What\'s the weather like?' },
+    { icon: Calculator, label: 'Calculator', command: 'Calculate 5 plus 3' },
+    { icon: Search, label: 'Search', command: 'Search for technology news' },
+    { icon: Music, label: 'Music', command: 'Open Spotify' },
+    { icon: Bell, label: 'Reminder', command: 'Set a reminder for tomorrow at 9 AM' }
+  ]
+
+  return (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.4 }}
               className="glass-effect rounded-2xl p-6"
             >
               <h3 className="text-lg font-semibold text-white mb-4">Quick Actions</h3>
-              <div className="grid grid-cols-3 gap-3">
-                {/* Music & Entertainment */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        {actions.map((action, index) => (
                 <motion.button
+            key={index}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Play top hits on Spotify')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
+            onClick={() => handleVoiceCommand(action.command)}
+            className="p-4 bg-white/10 rounded-xl hover:bg-white/20 transition-colors text-center"
                 >
-                  <Music className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Spotify</span>
+            <action.icon className="w-6 h-6 text-primary-400 mx-auto mb-2" />
+            <span className="text-sm text-white">{action.label}</span>
                 </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Watch music on YouTube')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Play className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">YouTube</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Play pop radio')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Zap className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Radio</span>
-                </motion.button>
-                
-                {/* AI & Translation */}
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Translate hello to Spanish')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Languages className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Translate</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Note buy groceries tomorrow')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Voice Note</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Task finish project report')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Clock className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Task</span>
-                </motion.button>
-                
-                {/* Smart Home */}
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Turn on living room lights')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Lightbulb className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Lights</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Set temperature to 72')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Thermometer className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Thermostat</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Arm alarm')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Shield className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Security</span>
-                </motion.button>
-                
-                {/* Smart Scenes */}
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Activate movie mode')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Home className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Movie Mode</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Good morning')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Sun className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Good Morning</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Good night')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Moon className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Good Night</span>
-                </motion.button>
-                
-                {/* System & Utilities */}
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Weather in London')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Cloud className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Weather</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Set timer for 5 minutes')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Timer className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Timer</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Tell me a joke')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Laugh className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Joke</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Calculate 5 plus 3')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Calculator className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Math</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Search for pizza')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <Search className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Search</span>
-                </motion.button>
-                
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleVoiceCommand('Help')}
-                  className="flex items-center space-x-2 p-3 rounded-lg bg-primary-500/20 hover:bg-primary-500/30 transition-colors"
-                >
-                  <HelpCircle className="w-4 h-4 text-primary-400" />
-                  <span className="text-sm text-white">Help</span>
-                </motion.button>
-              </div>
-            </motion.div>
+        ))}
+      </div>
+    </motion.div>
+  )
+}
 
-            {/* Conversation History */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="glass-effect rounded-2xl p-6"
+// Right Sidebar Component
+const RightSidebar = ({ onFeatureClick }) => {
+  const features = [
+    { icon: Bell, label: 'Alarm', action: 'alarm' },
+    { icon: Timer, label: 'Timer', action: 'timer' },
+    { icon: MessageCircle, label: 'Notes', action: 'notes' }
+  ]
+
+  return (
+    <div className="space-y-4">
+      {features.map((feature, index) => (
+                <motion.button
+          key={index}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => onFeatureClick(feature.action)}
+          className="w-12 h-12 bg-white/10 rounded-xl hover:bg-white/20 transition-colors flex items-center justify-center group relative"
+          title={feature.label}
+        >
+          <feature.icon className="w-6 h-6 text-primary-400" />
+          
+          {/* Tooltip */}
+          <div className="absolute right-16 top-1/2 transform -translate-y-1/2 bg-dark-700 text-white px-3 py-1 rounded-lg text-sm opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
+            {feature.label}
+          </div>
+                </motion.button>
+      ))}
+    </div>
+  )
+}
+
+// Settings Panel Component
+const SettingsPanel = ({ onClose }) => {
+  const [settings, setSettings] = useState({
+    voiceEnabled: true,
+    language: 'en-US',
+    speechRate: 0.9,
+    darkMode: true,
+    autoListen: false
+  })
+
+  const handleSettingChange = (key, value) => {
+    setSettings(prev => ({ ...prev, [key]: value }))
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.9, opacity: 0 }}
+        className="glass-effect rounded-3xl p-6 w-full max-w-md"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center">
+              <Settings className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-white">Settings</h2>
+              <p className="text-sm text-gray-300">Voice Assistant Configuration</p>
+            </div>
+          </div>
+                <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={onClose}
+            className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+          >
+            <X className="w-5 h-5 text-white" />
+                </motion.button>
+        </div>
+
+        {/* Settings Content */}
+        <div className="space-y-6">
+          {/* Voice Settings */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white flex items-center space-x-2">
+              <Volume2 className="w-5 h-5 text-primary-400" />
+              <span>Voice Settings</span>
+            </h3>
+            
+            {/* Voice Enabled */}
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-white font-medium">Voice Response</p>
+                <p className="text-sm text-gray-300">Enable text-to-speech</p>
+              </div>
+                <motion.button
+                  whileTap={{ scale: 0.95 }}
+                onClick={() => handleSettingChange('voiceEnabled', !settings.voiceEnabled)}
+                className={`relative w-12 h-6 rounded-full transition-colors ${
+                  settings.voiceEnabled ? 'bg-primary-500' : 'bg-gray-600'
+                }`}
+              >
+                <motion.div
+                  layout
+                  className={`w-5 h-5 bg-white rounded-full shadow-md ${
+                    settings.voiceEnabled ? 'ml-6' : 'ml-0.5'
+                  }`}
+                />
+                </motion.button>
+            </div>
+
+            {/* Speech Rate */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-white font-medium">Speech Rate</p>
+                <span className="text-sm text-gray-300">{settings.speechRate}x</span>
+              </div>
+              <input
+                type="range"
+                min="0.5"
+                max="2"
+                step="0.1"
+                value={settings.speechRate}
+                onChange={(e) => handleSettingChange('speechRate', parseFloat(e.target.value))}
+                className="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer slider"
+              />
+            </div>
+          </div>
+
+          {/* Language Settings */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white flex items-center space-x-2">
+              <Languages className="w-5 h-5 text-primary-400" />
+              <span>Language</span>
+            </h3>
+            
+            <select
+              value={settings.language}
+              onChange={(e) => handleSettingChange('language', e.target.value)}
+              className="w-full p-3 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
-              <div className="flex items-center space-x-2 mb-4">
-                <MessageCircle className="w-5 h-5 text-primary-400" />
-                <h3 className="text-lg font-semibold text-white">Conversation History</h3>
-              </div>
-              
-              <div className="space-y-4 max-h-96 overflow-y-auto">
-                <AnimatePresence>
-                  {conversations.length === 0 ? (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="text-center py-8 text-gray-400"
-                    >
-                      <MessageCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                      <p className="text-sm">No conversations yet</p>
-                      <p className="text-xs mt-1">Start talking to see your history here</p>
-                    </motion.div>
-                  ) : (
-                    conversations.map((conversation, index) => (
-                      <motion.div
-                        key={index}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                        className={`flex space-x-3 ${
-                          conversation.type === 'user' ? 'justify-end' : 'justify-start'
-                        }`}
-                      >
-                        {conversation.type === 'assistant' && (
-                          <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0">
-                            <Sparkles className="w-4 h-4 text-white" />
-                          </div>
-                        )}
-                        
-                        <div
-                          className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${
-                            conversation.type === 'user'
-                              ? 'bg-primary-500 text-white'
-                              : 'bg-white/10 text-white'
-                          }`}
-                        >
-                          <p className="text-sm">{conversation.content}</p>
-                          <div className="flex items-center space-x-1 mt-1">
-                            <Clock className="w-3 h-3 opacity-50" />
-                            <span className="text-xs opacity-50">
-                              {formatTime(conversation.timestamp)}
-                            </span>
-                          </div>
-                        </div>
-                        
-                        {conversation.type === 'user' && (
-                          <div className="w-8 h-8 bg-gray-500 rounded-full flex items-center justify-center flex-shrink-0">
-                            <div className="w-4 h-4 text-white font-bold">U</div>
-                          </div>
-                        )}
-                      </motion.div>
-                    ))
-                  )}
-                </AnimatePresence>
-              </div>
-              
-              {conversations.length > 0 && (
-                <div className="mt-4 pt-4 border-t border-white/10">
-                  <p className="text-xs text-gray-400 text-center">
-                    {conversations.length} conversation{conversations.length !== 1 ? 's' : ''}
-                  </p>
+              <option value="en-US">English (US)</option>
+              <option value="en-GB">English (UK)</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="gu-IN">Gujarati</option>
+            </select>
+          </div>
+
+          {/* Interface Settings */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-white flex items-center space-x-2">
+              <Settings className="w-5 h-5 text-primary-400" />
+              <span>Interface</span>
+            </h3>
+            
+            {/* Dark Mode */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                {settings.darkMode ? (
+                  <Moon className="w-5 h-5 text-primary-400" />
+                ) : (
+                  <Sun className="w-5 h-5 text-yellow-400" />
+                )}
+                <div>
+                  <p className="text-white font-medium">Dark Mode</p>
+                  <p className="text-sm text-gray-300">Use dark theme</p>
                 </div>
-              )}
-            </motion.div>
+              </div>
+                <motion.button
+                  whileTap={{ scale: 0.95 }}
+                onClick={() => handleSettingChange('darkMode', !settings.darkMode)}
+                className={`relative w-12 h-6 rounded-full transition-colors ${
+                  settings.darkMode ? 'bg-primary-500' : 'bg-gray-600'
+                }`}
+              >
+                <motion.div
+                  layout
+                  className={`w-5 h-5 bg-white rounded-full shadow-md ${
+                    settings.darkMode ? 'ml-6' : 'ml-0.5'
+                  }`}
+                />
+                </motion.button>
+            </div>
+
+            {/* Auto Listen */}
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-white font-medium">Auto Listen</p>
+                <p className="text-sm text-gray-300">Start listening automatically</p>
+              </div>
+                <motion.button
+                  whileTap={{ scale: 0.95 }}
+                onClick={() => handleSettingChange('autoListen', !settings.autoListen)}
+                className={`relative w-12 h-6 rounded-full transition-colors ${
+                  settings.autoListen ? 'bg-primary-500' : 'bg-gray-600'
+                }`}
+              >
+                <motion.div
+                  layout
+                  className={`w-5 h-5 bg-white rounded-full shadow-md ${
+                    settings.autoListen ? 'ml-6' : 'ml-0.5'
+                  }`}
+                />
+                </motion.button>
+            </div>
           </div>
         </div>
-      </main>
-    </div>
+                
+        {/* Footer */}
+        <div className="mt-8 pt-6 border-t border-white/10">
+          <div className="flex space-x-3">
+                <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={onClose}
+              className="flex-1 py-3 px-4 bg-gray-600 hover:bg-gray-500 text-white rounded-lg font-medium transition-colors"
+            >
+              Cancel
+                </motion.button>
+                <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={onClose}
+              className="flex-1 py-3 px-4 bg-primary-500 hover:bg-primary-600 text-white rounded-lg font-medium transition-colors"
+            >
+              Save Changes
+                </motion.button>
+              </div>
+              </div>
+                    </motion.div>
+                      </motion.div>
   )
 }
 
