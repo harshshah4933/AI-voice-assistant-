@@ -9,31 +9,31 @@ const responses = {
   en: {
     greeting: 'Hello! How can I assist you today?',
     wakeWord: 'Hello! I\'m listening. How can I help you?',
-    help: 'I can help you with music (Spotify, YouTube, Apple Music), translation, voice notes, tasks, reminders, timers, alarms, weather, search, calculations, jokes, opening apps and websites, ChatGPT search, Google Translate, and much more! Try saying "play pop music", "translate hello to Spanish", "set a reminder for tomorrow at 9 AM", "what\'s the weather like", "open YouTube", "ask ChatGPT about artificial intelligence", or "translate hello to French"!',
+    help: 'I can help you with music (Spotify, YouTube, Apple Music), translation, voice notes, tasks, reminders, timers, alarms, weather, search, calculations, jokes, opening apps and websites, and much more! Try saying "play pop music", "translate hello to Spanish", "set a reminder for tomorrow at 9 AM", "what\'s the weather like", or "open YouTube"!',
     time: (time) => `The current time is ${time}`,
     date: (date) => `Today is ${date}`,
     weatherError: "Sorry, I couldn't get the weather information right now.",
     searchError: "Sorry, I couldn't perform the search right now.",
     calcError: "I'm sorry, I couldn't understand the calculation. Please try again.",
     calcHelp: "I can help with basic math. Try saying something like 'calculate 5 plus 3' or 'what is 10 times 2'",
-    default: (command) => `I heard you say: "${command}". I can help with music, translation, tasks, voice notes, reminders, timers, alarms, weather, search, calculations, opening apps and websites, ChatGPT search, Google Translate, and more! Try saying "help" to see what I can do.`
+    default: (command) => `I heard you say: "${command}". I can help with music, translation, tasks, voice notes, reminders, timers, alarms, weather, search, calculations, opening apps and websites, and more! Try saying "help" to see what I can do.`
   },
   hi: {
     greeting: 'नमस्ते! मैं आपकी कैसे मदद कर सकता हूं?',
     wakeWord: 'नमस्ते! मैं सुन रहा हूं। मैं आपकी कैसे मदद कर सकता हूं?',
-    help: 'मैं आपकी मदद कर सकता हूं संगीत (Spotify, YouTube, Apple Music), अनुवाद, वॉइस नोट्स, कार्य, रिमाइंडर्स, टाइमर, अलार्म, मौसम, खोज, गणना, चुटकुले, ऐप्स और वेबसाइट्स खोलने में, ChatGPT में खोजने में, Google Translate में और बहुत कुछ! "पॉप म्यूजिक बजाएं", "hello को Spanish में अनुवाद करें", "कल सुबह 9 बजे का रिमाइंडर सेट करें", "मौसम कैसा है", "YouTube खोलें", "ChatGPT में artificial intelligence के बारे में पूछें", या "hello को French में अनुवाद करें" कहने का प्रयास करें!',
+    help: 'मैं आपकी मदद कर सकता हूं संगीत (Spotify, YouTube, Apple Music), अनुवाद, वॉइस नोट्स, कार्य, रिमाइंडर्स, टाइमर, अलार्म, मौसम, खोज, गणना, चुटकुले, ऐप्स और वेबसाइट्स खोलने में और बहुत कुछ! "पॉप म्यूजिक बजाएं", "hello को Spanish में अनुवाद करें", "कल सुबह 9 बजे का रिमाइंडर सेट करें", "मौसम कैसा है", या "YouTube खोलें" कहने का प्रयास करें!',
     time: (time) => `वर्तमान समय ${time} है`,
     date: (date) => `आज ${date} है`,
     weatherError: "क्षमा करें, मैं अभी मौसम की जानकारी प्राप्त नहीं कर सका।",
     searchError: "क्षमा करें, मैं अभी खोज नहीं कर सका।",
     calcError: "क्षमा करें, मैं गणना को समझ नहीं सका। कृपया पुनः प्रयास करें।",
     calcHelp: "मैं बुनियादी गणित में मदद कर सकता हूं। '5 जमा 3 की गणना करें' या '10 गुणा 2 क्या है' जैसा कहने का प्रयास करें",
-    default: (command) => `मैंने आपको कहते सुना: "${command}". मैं संगीत, अनुवाद, कार्य, वॉइस नोट्स, रिमाइंडर्स, टाइमर, अलार्म, मौसम, खोज, गणना, ऐप्स और वेबसाइट्स खोलने में और अधिक में मदद कर सकता हूं! देखें कि मैं क्या कर सकता हूं "मदद" कहने का प्रयास करें।`
+    default: (command) => `मैंने आपको कहते सुना: "${command}"। मैं संगीत, अनुवाद, कार्य, वॉइस नोट्स, रिमाइंडर्स, टाइमर, अलार्म, मौसम, खोज, गणना, ऐप्स और वेबसाइट्स खोलने में और अधिक में मदद कर सकता हूं! देखें कि मैं क्या कर सकता हूं "मदद" कहने का प्रयास करें।`
   },
   gu: {
     greeting: 'નમસ્તે! હું તમારી કેવી રીતે મદદ કરી શકું?',
     wakeWord: 'નમસ્તે! હું સાંભળી રહ્યો છું. હું તમારી કેવી રીતે મદદ કરી શકું?',
-    help: 'હું તમારી મદદ કરી શકું છું સંગીત (Spotify, YouTube, Apple Music), અનુવાદ, વૉઇસ નોંધો, કાર્યો, રિમાઇન્ડર્સ, ટાઇમર, અલાર્મ, હવામાન, શોધ, ગણતરી, ચુટકુલા, એપ્સ અને વેબસાઇટ્સ ખોલવામાં, ChatGPT માં શોધવામાં, Google Translate માં અને વધુ! "પોપ મ્યુઝિક વગાડો", "hello ને Spanish માં અનુવાદ કરો", "કાલે સવારે 9 વાગ્યે રિમાઇન્ડર સેટ કરો", "હવામાન કેવું છે", "YouTube ખોલો", "ChatGPT માં artificial intelligence વિશે પૂછો", અથવા "hello ને French માં અનુવાદ કરો" કહેવાનો પ્રયાસ કરો!',
+    help: 'હું તમારી મદદ કરી શકું છું સંગીત (Spotify, YouTube, Apple Music), અનુવાદ, વૉઇસ નોંધો, કાર્યો, રિમાઇન્ડર્સ, ટાઇમર, અલાર્મ, હવામાન, શોધ, ગણતરી, ચુટકુલા, એપ્સ અને વેબસાઇટ્સ ખોલવામાં અને વધુ! "પોપ મ્યુઝિક વગાડો", "hello ને Spanish માં અનુવાદ કરો", "કાલે સવારે 9 વાગ્યે રિમાઇન્ડર સેટ કરો", "હવામાન કેવું છે", અથવા "YouTube ખોલો" કહેવાનો પ્રયાસ કરો!',
     time: (time) => `વર્તમાન સમય ${time} છે`,
     date: (date) => `આજે ${date} છે`,
     weatherError: "માફ કરશો, હું હવે હવામાનની માહિતી મેળવી શક્યો નથી.",
@@ -91,19 +91,6 @@ export const processCommand = async (command) => {
       lowerCommand.includes('go to') || lowerCommand.includes('visit')) {
     const appResult = await openAppOrWebsite(command, detectedLang)
     if (appResult) return appResult
-  }
-
-  // ChatGPT search functionality
-  if (lowerCommand.includes('chatgpt') || lowerCommand.includes('ask chatgpt') || lowerCommand.includes('search in chatgpt')) {
-    const chatgptResult = await handleChatGPTSearch(command, detectedLang)
-    if (chatgptResult) return chatgptResult
-  }
-
-  // Google Translate functionality
-  if (lowerCommand.includes('translate') || lowerCommand.includes('translation') || 
-      lowerCommand.includes('अनुवाद') || lowerCommand.includes('અનુવાદ')) {
-    const translateResult = await handleGoogleTranslate(command, detectedLang)
-    if (translateResult) return translateResult
   }
 
   // Music functionality
@@ -317,8 +304,6 @@ const appsAndWebsites = {
   // Productivity & Work
   'gmail': { url: 'https://mail.google.com', name: 'Gmail' },
   'google': { url: 'https://www.google.com', name: 'Google' },
-  'google translate': { url: 'https://translate.google.com', name: 'Google Translate' },
-  'translate': { url: 'https://translate.google.com', name: 'Google Translate' },
   'outlook': { url: 'https://outlook.live.com', name: 'Outlook' },
   'slack': { url: 'https://slack.com', name: 'Slack' },
   'teams': { url: 'https://teams.microsoft.com', name: 'Microsoft Teams' },
@@ -460,7 +445,7 @@ async function openAppOrWebsite(command, language) {
   if (language === 'hi') {
     return `मुझे नहीं पता कि "${appName}" कैसे खोला जाए। कुछ लोकप्रिय ऐप्स के लिए "open YouTube", "open Spotify", या "open ChatGPT" कहने का प्रयास करें।`
   } else if (language === 'gu') {
-    return `मને ખબર નથી કે "${appName}" કેવી રીતે ખોલવું. કેટલાક લોકપ્રિય એપ્સ માટે "open YouTube", "open Spotify", અથવા "open ChatGPT" કહેવાનો પ્રયાસ કરો.`
+    return `મને ખબર નથી કે "${appName}" કેવી રીતે ખોલવું. કેટલાક લોકપ્રિય એપ્સ માટે "open YouTube", "open Spotify", અથવા "open ChatGPT" કહેવાનો પ્રયાસ કરો.`
   } else {
     return `I'm not sure how to open "${appName}". Try saying "open YouTube", "open Spotify", or "open ChatGPT" for some popular apps.`
   }
@@ -480,125 +465,4 @@ function findSimilarApps(query) {
   }
   
   return similar.slice(0, 5) // Return max 5 similar apps
-}
-
-// Function to handle ChatGPT search queries
-async function handleChatGPTSearch(command, language) {
-  const lowerCommand = command.toLowerCase()
-  
-  // Extract search query from different command patterns
-  let searchQuery = ''
-  
-  if (lowerCommand.includes('search in chatgpt about')) {
-    searchQuery = command.replace(/search in chatgpt about/i, '').trim()
-  } else if (lowerCommand.includes('ask chatgpt about')) {
-    searchQuery = command.replace(/ask chatgpt about/i, '').trim()
-  } else if (lowerCommand.includes('chatgpt search for')) {
-    searchQuery = command.replace(/chatgpt search for/i, '').trim()
-  } else if (lowerCommand.includes('chatgpt tell me about')) {
-    searchQuery = command.replace(/chatgpt tell me about/i, '').trim()
-  } else if (lowerCommand.includes('ask chatgpt')) {
-    searchQuery = command.replace(/ask chatgpt/i, '').trim()
-  } else if (lowerCommand.includes('chatgpt')) {
-    // Extract everything after "chatgpt" if no specific pattern found
-    const chatgptIndex = lowerCommand.indexOf('chatgpt')
-    if (chatgptIndex !== -1) {
-      searchQuery = command.substring(chatgptIndex + 8).trim() // "chatgpt" is 8 characters
-    }
-  }
-  
-  // Remove common words that might interfere
-  searchQuery = searchQuery.replace(/\b(the|a|an|in|for|about|tell|me|to)\b/g, '').trim()
-  
-  if (searchQuery) {
-    // Encode the search query for URL
-    const encodedQuery = encodeURIComponent(searchQuery)
-    
-    // Open ChatGPT with the search query
-    const chatgptUrl = `https://chat.openai.com/?q=${encodedQuery}`
-    window.open(chatgptUrl, '_blank')
-    
-    // Return response in the appropriate language
-    if (language === 'hi') {
-      return `ChatGPT में "${searchQuery}" के बारे में खोज रहा हूं! नई टैब में खुल गया है।`
-    } else if (language === 'gu') {
-      return `ChatGPT માં "${searchQuery}" વિશે શોધી રહ્યો છું! નવી ટેબમાં ખુલી ગયું છે.`
-    } else {
-      return `Searching ChatGPT for "${searchQuery}"! It should open in a new tab.`
-    }
-  } else {
-    // If no search query found, just open ChatGPT
-    window.open('https://chat.openai.com', '_blank')
-    
-    if (language === 'hi') {
-      return `ChatGPT खोल रहा हूं! नई टैब में खुल गया है।`
-    } else if (language === 'gu') {
-      return `ChatGPT ખોલી રહ્યો છું! નવી ટેબમાં ખુલી ગયું છે.`
-    } else {
-      return `Opening ChatGPT for you! It should open in a new tab.`
-    }
-  }
-}
-
-// Function to handle Google Translate functionality
-async function handleGoogleTranslate(command, language) {
-  const lowerCommand = command.toLowerCase()
-  
-  // Extract text and target language from command
-  let textToTranslate = ''
-  let targetLanguage = ''
-  
-  if (lowerCommand.includes('translate') || lowerCommand.includes('translation')) {
-    const textMatch = command.match(/translate|translation\s+(.*)/i)
-    if (textMatch && textMatch[1]) {
-      textToTranslate = textMatch[1].trim()
-    }
-  } else if (lowerCommand.includes('अनुवाद') || lowerCommand.includes('અનુવાદ')) {
-    const textMatch = command.match(/अनुवाद|અનુવાદ\s+(.*)/i)
-    if (textMatch && textMatch[1]) {
-      textToTranslate = textMatch[1].trim()
-    }
-  }
-  
-  if (lowerCommand.includes('to') || lowerCommand.includes('માં')) {
-    const langMatch = command.match(/to\s+(.*)|માં\s+(.*)/i)
-    if (langMatch && langMatch[1]) {
-      targetLanguage = langMatch[1].trim()
-    }
-  } else if (lowerCommand.includes('માં')) {
-    const langMatch = command.match(/માં\s+(.*)/i)
-    if (langMatch && langMatch[1]) {
-      targetLanguage = langMatch[1].trim()
-    }
-  }
-  
-  // Remove common words that might interfere
-  textToTranslate = textToTranslate.replace(/\b(the|a|an|in|for|about|tell|me|to)\b/g, '').trim()
-  targetLanguage = targetLanguage.replace(/\b(the|a|an|in|for|about|tell|me|to)\b/g, '').trim()
-  
-  if (!textToTranslate || !targetLanguage) {
-    if (language === 'hi') {
-      return `मैं अनुवाद करने के लिए पाठ और लक्ष्य भाषा का पता नहीं लगा सका। कृपया "translate [text] to [language]" या "translate [text] માં [language]" कहें।`
-    } else if (language === 'gu') {
-      return `મને અનુવાદ કરવા માટે લખાણ અને લક્ષ્ય ભાષા નો માહિતી મેળવી શક્યો નથી। કૃપા કરીને "translate [text] માં [language]" અથવા "translate [text] to [language]" કહો.`
-    } else {
-      return `I couldn't understand the text and target language for translation. Please say "translate [text] to [language]" or "translate [text] in [language]".`
-    }
-  }
-  
-  // Encode text and target language for URL
-  const encodedText = encodeURIComponent(textToTranslate)
-  const encodedTargetLang = encodeURIComponent(targetLanguage)
-  
-  // Construct Google Translate URL
-  const translateUrl = `https://translate.google.com/?sl=auto&tl=${encodedTargetLang}&text=${encodedText}`
-  window.open(translateUrl, '_blank')
-  
-  if (language === 'hi') {
-    return `Google Translate में "${textToTranslate}" को "${targetLanguage}" में अनुवाद कर रहा हूं! नई टैब में खुल गया है।`
-  } else if (language === 'gu') {
-    return `ગુગલ અનુવાદ માં "${textToTranslate}" ને "${targetLanguage}" માં અનુવાદ કરવામાં રહ્યો છું! નવી ટેબમાં ખુલી ગયું છે.`
-  } else {
-    return `Translating "${textToTranslate}" to "${targetLanguage}" in Google Translate! It should open in a new tab.`
-  }
 }
