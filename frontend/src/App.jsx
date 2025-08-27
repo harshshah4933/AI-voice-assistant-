@@ -609,6 +609,10 @@ const VoiceInterface = ({
                       <div className="w-2 h-2 bg-primary-400 rounded-full" />
               <span className="text-gray-300">"Set a reminder for tomorrow at 9 AM"</span>
                     </div>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-primary-400 rounded-full" />
+              <span className="text-gray-300">"Open YouTube"</span>
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
@@ -619,10 +623,18 @@ const VoiceInterface = ({
                        <div className="w-2 h-2 bg-primary-400 rounded-full" />
                        <span className="text-gray-300">"Calculate 5 plus 3"</span>
                      </div>
-                     <div className="flex items-center space-x-2">
+                                          <div className="flex items-center space-x-2">
                        <div className="w-2 h-2 bg-primary-400 rounded-full" />
-              <span className="text-gray-300">"Search for artificial intelligence"</span>
-                     </div>
+               <span className="text-gray-300">"Open ChatGPT"</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <div className="w-2 h-2 bg-primary-400 rounded-full" />
+               <span className="text-gray-300">"Ask ChatGPT about AI"</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <div className="w-2 h-2 bg-primary-400 rounded-full" />
+               <span className="text-gray-300">"Open Gemini"</span>
+                      </div>
                   </div>
                 </div>
               </motion.div>
@@ -638,7 +650,11 @@ const QuickActions = ({ handleVoiceCommand }) => {
     { icon: Calculator, label: 'Calculator', command: 'Calculate 5 plus 3' },
     { icon: Search, label: 'Search', command: 'Search for technology news' },
     { icon: Music, label: 'Music', command: 'Open Spotify' },
-    { icon: Bell, label: 'Reminder', command: 'Set a reminder for tomorrow at 9 AM' }
+    { icon: Bell, label: 'Reminder', command: 'Set a reminder for tomorrow at 9 AM' },
+    { icon: Play, label: 'YouTube', command: 'Open YouTube' },
+    { icon: Sparkles, label: 'ChatGPT', command: 'Open ChatGPT' },
+    { icon: Monitor, label: 'Gemini', command: 'Open Gemini' },
+    { icon: Search, label: 'Ask ChatGPT', command: 'Ask ChatGPT about artificial intelligence' }
   ]
 
   return (
