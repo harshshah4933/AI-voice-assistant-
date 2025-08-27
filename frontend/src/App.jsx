@@ -627,14 +627,18 @@ const VoiceInterface = ({
                        <div className="w-2 h-2 bg-primary-400 rounded-full" />
                <span className="text-gray-300">"Open ChatGPT"</span>
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <div className="w-2 h-2 bg-primary-400 rounded-full" />
-               <span className="text-gray-300">"Ask ChatGPT about AI"</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <div className="w-2 h-2 bg-primary-400 rounded-full" />
-               <span className="text-gray-300">"Open Gemini"</span>
-                      </div>
+                                             <div className="flex items-center space-x-2">
+                         <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                <span className="text-gray-300">"Ask ChatGPT about AI"</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                <span className="text-gray-300">"Translate hello to French"</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-primary-400 rounded-full" />
+                <span className="text-gray-300">"Open Gemini"</span>
+                        </div>
                   </div>
                 </div>
               </motion.div>
@@ -654,7 +658,8 @@ const QuickActions = ({ handleVoiceCommand }) => {
     { icon: Play, label: 'YouTube', command: 'Open YouTube' },
     { icon: Sparkles, label: 'ChatGPT', command: 'Open ChatGPT' },
     { icon: Monitor, label: 'Gemini', command: 'Open Gemini' },
-    { icon: Search, label: 'Ask ChatGPT', command: 'Ask ChatGPT about artificial intelligence' }
+    { icon: Search, label: 'Ask ChatGPT', command: 'Ask ChatGPT about artificial intelligence' },
+    { icon: Globe, label: 'Translate', command: 'Translate hello to Spanish' }
   ]
 
   return (
