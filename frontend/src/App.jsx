@@ -32,7 +32,9 @@ import {
   Zap,
   X,
   Pause,
-  Square
+  Square,
+  MessageSquare,
+  Globe
 } from 'lucide-react'
 import weatherService from './services/weatherService'
 import webSearchService from './services/webSearchService'
@@ -658,30 +660,30 @@ const QuickActions = ({ handleVoiceCommand }) => {
     { icon: Play, label: 'YouTube', command: 'Open YouTube' },
     { icon: Sparkles, label: 'ChatGPT', command: 'Open ChatGPT' },
     { icon: Monitor, label: 'Gemini', command: 'Open Gemini' },
-    { icon: Search, label: 'Ask ChatGPT', command: 'Ask ChatGPT about artificial intelligence' },
+    { icon: MessageSquare, label: 'Ask ChatGPT', command: 'Ask ChatGPT about artificial intelligence' },
     { icon: Globe, label: 'Translate', command: 'Translate hello to Spanish' }
   ]
 
   return (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.4 }}
-              className="glass-effect rounded-2xl p-6"
-            >
-              <h3 className="text-lg font-semibold text-white mb-4">Quick Actions</h3>
+      className="glass-effect rounded-2xl p-6"
+    >
+      <h3 className="text-lg font-semibold text-white mb-4">Quick Actions</h3>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {actions.map((action, index) => (
-                <motion.button
+          <motion.button
             key={index}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             onClick={() => handleVoiceCommand(action.command)}
             className="p-4 bg-white/10 rounded-xl hover:bg-white/20 transition-colors text-center"
-                >
+          >
             <action.icon className="w-6 h-6 text-primary-400 mx-auto mb-2" />
             <span className="text-sm text-white">{action.label}</span>
-                </motion.button>
+          </motion.button>
         ))}
       </div>
     </motion.div>
@@ -699,7 +701,7 @@ const RightSidebar = ({ onFeatureClick }) => {
   return (
     <div className="space-y-4">
       {features.map((feature, index) => (
-                <motion.button
+        <motion.button
           key={index}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
@@ -713,7 +715,7 @@ const RightSidebar = ({ onFeatureClick }) => {
           <div className="absolute right-16 top-1/2 transform -translate-y-1/2 bg-dark-700 text-white px-3 py-1 rounded-lg text-sm opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
             {feature.label}
           </div>
-                </motion.button>
+        </motion.button>
       ))}
     </div>
   )
@@ -759,14 +761,14 @@ const SettingsPanel = ({ onClose }) => {
               <p className="text-sm text-gray-300">Voice Assistant Configuration</p>
             </div>
           </div>
-                <motion.button
+          <motion.button
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={onClose}
             className="p-2 rounded-lg hover:bg-white/10 transition-colors"
           >
             <X className="w-5 h-5 text-white" />
-                </motion.button>
+          </motion.button>
         </div>
 
         {/* Settings Content */}
