@@ -648,7 +648,7 @@ const QuickActions = ({ handleVoiceCommand }) => {
     { icon: Music, label: 'Music', command: 'Open Spotify' },
     { icon: Bell, label: 'Reminder', command: 'Set a reminder for tomorrow at 9 AM' },
     { icon: Play, label: 'YouTube', command: 'Open YouTube' },
-    { icon: Sparkles, label: 'ChatGPT', command: 'Open ChatGPT' },
+    { icon: Sparkles, label: 'ChatGPT', command: 'Open chat gpt' },
     { icon: Monitor, label: 'Gemini', command: 'Open Gemini' }
   ]
 
